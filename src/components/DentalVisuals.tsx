@@ -16,6 +16,7 @@ import { GalleryVisualVariant } from '../data/gallery';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { LUXURY_EASE } from './MotionPrimitives';
+import heroClinicImg from '../assets/hero-clinic.jpg';
 
 export const ClinicLogo: React.FC<{ size?: 'sm' | 'md' | 'lg' }> = ({ size = 'md' }) => {
   const dims = size === 'sm' ? 'w-9 h-9' : size === 'lg' ? 'w-12 h-12' : 'w-10 h-10';
@@ -62,7 +63,6 @@ export const ServiceIconBadge: React.FC<{
 
 export const HeroClinicVisual: React.FC = () => {
   const { lang } = useLanguage();
-  const { isDark } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
   const shouldReduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -109,69 +109,19 @@ export const HeroClinicVisual: React.FC = () => {
           </span>
         </div>
 
-        {/* Clean architectural dental suite illustration in Navy & Silver */}
-        <div className="group relative rounded-2xl bg-gradient-to-b from-surface-50 to-white dark:from-dark-elevated dark:to-dark-card p-6 overflow-hidden border border-silver-200/70 dark:border-dark-border">
-          <svg
-            viewBox="0 0 420 250"
-            className="w-full h-auto transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-            role="img"
-            aria-label={
+        {/* New Hero Clinic Photograph — cropped cleanly, responsive, object-cover */}
+        <div className="group relative rounded-2xl overflow-hidden border border-silver-300/40 dark:border-dark-border shadow-lg bg-navy-950">
+          <img
+            src={heroClinicImg}
+            alt={
               lang === 'ar'
-                ? 'تصميم توضيحي لعيادة د. محمد باسم الحديثة'
-                : 'Modern dental suite illustration for Dr. Mohamed Bassem Clinic'
+                ? 'عيادة د. محمد باسم لطب وتجميل الأسنان'
+                : 'Dr. Mohamed Bassem Dental Clinic treatment suite'
             }
-          >
-            <defs>
-              <linearGradient id="suiteBg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor={isDark ? '#1B2D40' : '#F5F7FA'} />
-                <stop offset="100%" stopColor={isDark ? '#142334' : '#E6ECF2'} />
-              </linearGradient>
-              <linearGradient id="chairGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor={isDark ? '#667B90' : '#52677D'} />
-                <stop offset="100%" stopColor={isDark ? '#24384D' : '#172B42'} />
-              </linearGradient>
-            </defs>
-            <rect width="420" height="250" rx="16" fill="url(#suiteBg)" />
-            <rect
-              x="26"
-              y="22"
-              width="130"
-              height="120"
-              rx="12"
-              fill={isDark ? '#24384D' : '#ffffff'}
-              opacity="0.92"
-            />
-            <line x1="91" y1="22" x2="91" y2="142" stroke={isDark ? '#344658' : '#AAB7C4'} strokeWidth="1.8" />
-            <line x1="26" y1="82" x2="156" y2="82" stroke={isDark ? '#344658' : '#AAB7C4'} strokeWidth="1.8" />
-
-            <path
-              d="M235 0 V38 L205 62"
-              stroke={isDark ? '#B8C4D0' : '#172B42'}
-              strokeWidth="5"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <ellipse cx="200" cy="68" rx="26" ry="11" fill={isDark ? '#24384D' : '#172B42'} />
-            <ellipse cx="200" cy="72" rx="16" ry="5" fill={isDark ? '#B8C4D0' : '#F5F7FA'} />
-            <polygon points="184,74 216,74 245,155 155,155" fill="#B8C4D0" opacity={isDark ? '0.1' : '0.16'} />
-
-            <rect x="130" y="188" width="160" height="18" rx="9" fill={isDark ? '#344658' : '#AAB7C4'} />
-            <rect x="190" y="155" width="40" height="35" rx="6" fill={isDark ? '#101820' : '#172B42'} />
-            <path
-              d="M115 142 C115 128, 128 122, 145 126 L210 140 L278 104 C289 98, 302 103, 306 114 C310 125, 304 137, 293 142 L222 172 C210 177, 196 177, 184 173 L128 158 C119 155, 115 149, 115 142 Z"
-              fill="url(#chairGrad)"
-            />
-            <rect x="288" y="88" width="28" height="18" rx="8" transform="rotate(-15 288 88)" fill="#52677D" />
-
-            <rect x="318" y="48" width="76" height="54" rx="8" fill={isDark ? '#101820' : '#172B42'} />
-            <rect x="324" y="54" width="64" height="42" rx="4" fill="#52677D" opacity="0.4" />
-            <path
-              d="M346 66 C341 66, 338 70, 338 75 C338 82, 342 90, 346 90 C349 90, 350 85, 352 82 C354 79, 358 79, 360 82 C362 85, 363 90, 366 90 C370 90, 374 82, 374 75 C374 70, 371 66, 366 66 C362 66, 360 68, 356 68 C352 68, 350 66, 346 66 Z"
-              fill="#F2F5F8"
-              stroke="#B8C4D0"
-              strokeWidth="1"
-            />
-          </svg>
+            loading="eager"
+            className="w-full h-56 sm:h-68 lg:h-72 object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          />
+          <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10 rounded-2xl" />
         </div>
 
         <div className="mt-5 grid grid-cols-3 gap-3 text-center">
