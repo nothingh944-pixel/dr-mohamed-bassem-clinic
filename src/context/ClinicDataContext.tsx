@@ -1,0 +1,650 @@
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { CLINIC_CONFIG, BilingualText } from '../config/clinic';
+import { DENTAL_SERVICES } from '../data/services';
+import { GALLERY_ITEMS } from '../data/gallery';
+import { DOCTOR_PROFILE, GENERAL_FAQS, SAMPLE_TESTIMONIALS } from '../data/homeData';
+import {
+  ActivityLogEntry,
+  Appointment,
+  AppointmentStatus,
+  EditableSiteContent,
+  ManagedService,
+  PatientNotification,
+  PatientRecord,
+  StaffRole,
+  StaffUser,
+  WorkSchedule,
+} from '../types/clinic';
+import { DEMO_STAFF_ACCOUNTS } from './AuthContext';
+
+const DATA_STORAGE_KEY = 'dr_bassem_clinic_data_v1';
+
+function offsetDateISO(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatTime12(hour: number, minute: number): string {
+  const period = hour >= 12 ? 'PM' : 'AM';
+  const h12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${String(h12).padStart(2, '0')}:${String(minute).padStart(2, '0')} ${period}`;
+}
+
+const INITIAL_SCHEDULE: WorkSchedule = {
+  workingDays: [0, 1, 2, 3, 4, 6], // Sat–Thu (Fri=5 off)
+  startHour: 12,
+  endHour: 21,
+  slotDurationMinutes: 60,
+  breakStartHour: 16,
+  breakEndHour: 17,
+  holidays: [offsetDateISO(10)],
+};
+
+const INITIAL_SERVICES: ManagedService[] = DENTAL_SERVICES.map((s, idx) => ({
+  ...s,
+  visible: true,
+  price: {
+    ar: `سعر تجريبي (${500 + idx * 150} ج.م)`,
+    en: `Demo Price (${500 + idx * 150} EGP)`,
+  },
+}));
+
+const INITIAL_APPOINTMENTS: Appointment[] = [
+  {
+    id: 'apt-101',
+    patientId: 'pat-demo-1',
+    patientName: 'أحمد محمود (حساب تجريبي)',
+    phone: '+201001234567',
+    email: 'patient@clinic.demo',
+    serviceSlug: 'teeth-whitening',
+    date: offsetDateISO(0),
+    time: '01:00 PM',
+    notes: 'حجز تجريبي للعرض — تبييض الأسنان',
+    status: 'confirmed',
+    createdAt: offsetDateISO(-2),
+  },
+  {
+    id: 'apt-102',
+    patientId: 'pat-demo-2',
+    patientName: 'سارة علي (مريض تجريبي)',
+    phone: '+201012223334',
+    email: 'sara@example.demo',
+    serviceSlug: 'cosmetic-dentistry',
+    date: offsetDateISO(0),
+    time: '03:00 PM',
+    notes: 'استشارة تجميل الأسنان (بيانات عرض)',
+    status: 'new',
+    createdAt: offsetDateISO(-1),
+  },
+  {
+    id: 'apt-103',
+    patientId: 'pat-demo-1',
+    patientName: 'أحمد محمود (حساب تجريبي)',
+    phone: '+201001234567',
+    email: 'patient@clinic.demo',
+    serviceSlug: 'teeth-cleaning',
+    date: offsetDateISO(-5),
+    time: '02:00 PM',
+    notes: 'جلسة تنظيف دوري (بيانات عرض)',
+    status: 'completed',
+    createdAt: offsetDateISO(-10),
+    rating: 5,
+    reviewComment: 'تجربة ممتازة وتعقيم رائع (تقييم تجريبي).',
+  },
+  {
+    id: 'apt-104',
+    patientId: 'pat-demo-3',
+    patientName: 'كريم حسن (مريض تجريبي)',
+    phone: '+201098765432',
+    serviceSlug: 'root-canal',
+    date: offsetDateISO(1),
+    time: '05:00 PM',
+    status: 'reviewing',
+    createdAt: offsetDateISO(-1),
+  },
+  {
+    id: 'apt-105',
+    patientId: 'pat-demo-4',
+    patientName: 'منى طارق (مريضة تجريبية)',
+    phone: '+201122334455',
+    serviceSlug: 'orthodontics',
+    date: offsetDateISO(-2),
+    time: '06:00 PM',
+    status: 'cancelled',
+    createdAt: offsetDateISO(-6),
+  },
+];
+
+const INITIAL_PATIENTS: PatientRecord[] = [
+  {
+    id: 'pat-demo-1',
+    name: 'أحمد محمود (حساب تجريبي)',
+    phone: '+201001234567',
+    email: 'patient@clinic.demo',
+    dateOfBirth: '1994-05-14',
+    gender: 'male',
+    allergies: 'لا يوجد (بيانات عرض)',
+    medicalNotes: 'ملاحظة طبية تجريبية محمية — لا تظهر لموظف الاستقبال.',
+    files: [{ id: 'f1', name: 'Panoramic-XRay-Sample.pdf', type: 'PDF', date: offsetDateISO(-5) }],
+    visits: [
+      {
+        id: 'v1',
+        date: offsetDateISO(-5),
+        serviceSlug: 'teeth-cleaning',
+        summary: 'تنظيف وإزالة جير دوري — الحالة مستقرة (بيانات تجريبية).',
+      },
+    ],
+    treatments: [
+      {
+        id: 'tr1',
+        date: offsetDateISO(-5),
+        procedure: 'Ultrasonic Scaling & Polishing',
+        toothOrArea: 'Full Arch',
+        notes: 'ملاحظة علاجية تجريبية محمية.',
+      },
+    ],
+    createdAt: offsetDateISO(-30),
+  },
+  {
+    id: 'pat-demo-2',
+    name: 'سارة علي (مريض تجريبي)',
+    phone: '+201012223334',
+    email: 'sara@example.demo',
+    dateOfBirth: '1997-08-22',
+    gender: 'female',
+    allergies: 'حساسية خفيفة من البنسلين (تجريبي)',
+    medicalNotes: 'تقييم أولي لعدسات تجميلية — ملف تجريبي محمي.',
+    files: [],
+    visits: [],
+    treatments: [],
+    createdAt: offsetDateISO(-10),
+  },
+  {
+    id: 'pat-demo-3',
+    name: 'كريم حسن (مريض تجريبي)',
+    phone: '+201098765432',
+    dateOfBirth: '1989-11-03',
+    gender: 'male',
+    allergies: 'لا يوجد (تجريبي)',
+    medicalNotes: 'اشتباه التهاب عصب بالضرس السفلي الأيمن — بيانات عرض.',
+    files: [],
+    visits: [],
+    treatments: [],
+    createdAt: offsetDateISO(-7),
+  },
+];
+
+const INITIAL_NOTIFICATIONS: PatientNotification[] = [
+  {
+    id: 'n1',
+    patientEmailOrPhone: 'patient@clinic.demo',
+    title: { ar: 'تم تأكيد موعدك (تجريبي)', en: 'Appointment Confirmed (Demo)' },
+    message: {
+      ar: 'تم تأكيد موعد تبييض الأسنان اليوم الساعة 01:00 PM.',
+      en: 'Your Teeth Whitening appointment today at 01:00 PM is confirmed.',
+    },
+    read: false,
+    createdAt: offsetDateISO(0),
+  },
+  {
+    id: 'n2',
+    patientEmailOrPhone: 'patient@clinic.demo',
+    title: { ar: 'تعليمات ما قبل الزيارة', en: 'Pre-Visit Instructions' },
+    message: {
+      ar: 'يرجى مراجعة صفحة التعليمات قبل الحضور للجلسة.',
+      en: 'Please review the Pre-Treatment Instructions page before your visit.',
+    },
+    read: true,
+    createdAt: offsetDateISO(-1),
+  },
+];
+
+const INITIAL_CONTENT: EditableSiteContent = {
+  doctorBio: DOCTOR_PROFILE.bio,
+  doctorPhilosophy: DOCTOR_PROFILE.philosophy,
+  contactPhone: CLINIC_CONFIG.contact.phoneDisplay,
+  contactEmail: CLINIC_CONFIG.contact.email,
+  contactAddress: CLINIC_CONFIG.contact.address,
+  workingHoursText: CLINIC_CONFIG.contact.workingHours,
+  gallery: GALLERY_ITEMS,
+  testimonials: SAMPLE_TESTIMONIALS,
+  faqs: GENERAL_FAQS,
+};
+
+const INITIAL_ACTIVITY: ActivityLogEntry[] = [
+  {
+    id: 'act-1',
+    actorName: 'مدير النظام (تجريبي)',
+    actorRole: 'admin',
+    action: {
+      ar: 'تهيئة بيانات العرض التجريبية للوحة التحكم',
+      en: 'Initialized demo dashboard dataset',
+    },
+    timestamp: new Date().toISOString(),
+  },
+];
+
+interface PersistedClinicState {
+  appointments: Appointment[];
+  patients: PatientRecord[];
+  services: ManagedService[];
+  schedule: WorkSchedule;
+  notifications: PatientNotification[];
+  content: EditableSiteContent;
+  staffUsers: StaffUser[];
+  activityLog: ActivityLogEntry[];
+}
+
+function loadInitialState(): PersistedClinicState {
+  try {
+    const raw = localStorage.getItem(DATA_STORAGE_KEY);
+    if (raw) return JSON.parse(raw) as PersistedClinicState;
+  } catch {
+    // ignore
+  }
+  return {
+    appointments: INITIAL_APPOINTMENTS,
+    patients: INITIAL_PATIENTS,
+    services: INITIAL_SERVICES,
+    schedule: INITIAL_SCHEDULE,
+    notifications: INITIAL_NOTIFICATIONS,
+    content: INITIAL_CONTENT,
+    staffUsers: DEMO_STAFF_ACCOUNTS,
+    activityLog: INITIAL_ACTIVITY,
+  };
+}
+
+interface ClinicDataContextValue extends PersistedClinicState {
+  getAvailableSlots: (dateISO: string, ignoreAppointmentId?: string) => string[];
+  addAppointment: (
+    apt: Omit<Appointment, 'id' | 'createdAt' | 'status'>,
+    initialStatus?: AppointmentStatus,
+    actor?: { name: string; role: StaffRole }
+  ) => { ok: boolean; appointment?: Appointment; error?: string };
+  updateAppointment: (
+    id: string,
+    updates: Partial<Appointment>,
+    actor?: { name: string; role: StaffRole }
+  ) => { ok: boolean; error?: string };
+  addPatient: (
+    patient: Omit<PatientRecord, 'id' | 'createdAt' | 'visits' | 'treatments'>,
+    actor?: { name: string; role: StaffRole }
+  ) => PatientRecord;
+  updatePatient: (
+    id: string,
+    updates: Partial<PatientRecord>,
+    actor?: { name: string; role: StaffRole }
+  ) => void;
+  addService: (service: ManagedService, actor?: { name: string; role: StaffRole }) => void;
+  updateService: (
+    slug: string,
+    updates: Partial<ManagedService>,
+    actor?: { name: string; role: StaffRole }
+  ) => void;
+  deleteService: (slug: string, actor?: { name: string; role: StaffRole }) => void;
+  updateSchedule: (schedule: WorkSchedule, actor?: { name: string; role: StaffRole }) => void;
+  updateContent: (
+    updates: Partial<EditableSiteContent>,
+    actor?: { name: string; role: StaffRole }
+  ) => void;
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: (emailOrPhone: string) => void;
+  toggleStaffActive: (id: string, actor?: { name: string; role: StaffRole }) => void;
+  updateStaffRole: (id: string, role: StaffRole, actor?: { name: string; role: StaffRole }) => void;
+  updateStaffEmail: (id: string, newEmail: string, actor?: { name: string; role: StaffRole }) => void;
+  addStaffUser: (
+    user: Omit<StaffUser, 'id'>,
+    actor?: { name: string; role: StaffRole }
+  ) => void;
+  resetDemoData: () => void;
+}
+
+const ClinicDataContext = createContext<ClinicDataContextValue | undefined>(undefined);
+
+export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [state, setState] = useState<PersistedClinicState>(loadInitialState);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // ignore
+    }
+  }, [state]);
+
+  const appendLog = (
+    prevLog: ActivityLogEntry[],
+    actor: { name: string; role: StaffRole } | undefined,
+    action: BilingualText
+  ): ActivityLogEntry[] => {
+    if (!actor) return prevLog;
+    return [
+      {
+        id: `act-${Date.now()}`,
+        actorName: actor.name,
+        actorRole: actor.role,
+        action,
+        timestamp: new Date().toISOString(),
+      },
+      ...prevLog.slice(0, 49),
+    ];
+  };
+
+  const getAvailableSlots = (dateISO: string, ignoreAppointmentId?: string): string[] => {
+    if (!dateISO) return [];
+    const { schedule, appointments } = state;
+    if (schedule.holidays.includes(dateISO)) return [];
+
+    const [y, m, d] = dateISO.split('-').map(Number);
+    const dayOfWeek = new Date(y, m - 1, d).getDay();
+    if (!schedule.workingDays.includes(dayOfWeek)) return [];
+
+    const slots: string[] = [];
+    const startMins = schedule.startHour * 60;
+    const endMins = schedule.endHour * 60;
+    const breakStartMins = schedule.breakStartHour * 60;
+    const breakEndMins = schedule.breakEndHour * 60;
+
+    for (let mins = startMins; mins + schedule.slotDurationMinutes <= endMins; mins += schedule.slotDurationMinutes) {
+      if (mins >= breakStartMins && mins < breakEndMins) continue;
+      const h = Math.floor(mins / 60);
+      const min = mins % 60;
+      const label = formatTime12(h, min);
+
+      const isBooked = appointments.some(
+        (a) =>
+          a.id !== ignoreAppointmentId &&
+          a.date === dateISO &&
+          a.time === label &&
+          a.status !== 'cancelled'
+      );
+      if (!isBooked) {
+        slots.push(label);
+      }
+    }
+    return slots;
+  };
+
+  const addAppointment: ClinicDataContextValue['addAppointment'] = (
+    apt,
+    initialStatus = 'new',
+    actor
+  ) => {
+    const available = getAvailableSlots(apt.date);
+    if (!available.includes(apt.time)) {
+      return { ok: false, error: 'slot_unavailable' };
+    }
+    const created: Appointment = {
+      ...apt,
+      id: `apt-${Date.now()}`,
+      status: initialStatus,
+      createdAt: offsetDateISO(0),
+    };
+    const notif: PatientNotification = {
+      id: `n-${Date.now()}`,
+      patientEmailOrPhone: apt.email || apt.phone,
+      title: { ar: 'تم استلام طلب الموعد (تجريبي)', en: 'Appointment Request Received (Demo)' },
+      message: {
+        ar: `موعدك بتاريخ ${apt.date} الساعة ${apt.time} قيد المتابعة.`,
+        en: `Your appointment on ${apt.date} at ${apt.time} is recorded.`,
+      },
+      read: false,
+      createdAt: offsetDateISO(0),
+    };
+    setState((prev) => ({
+      ...prev,
+      appointments: [created, ...prev.appointments],
+      notifications: [notif, ...prev.notifications],
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: `إضافة حجز جديد للمريض ${apt.patientName}`,
+        en: `Added booking for ${apt.patientName}`,
+      }),
+    }));
+    return { ok: true, appointment: created };
+  };
+
+  const updateAppointment: ClinicDataContextValue['updateAppointment'] = (id, updates, actor) => {
+    const existing = state.appointments.find((a) => a.id === id);
+    if (!existing) return { ok: false, error: 'not_found' };
+
+    if ((updates.date && updates.date !== existing.date) || (updates.time && updates.time !== existing.time)) {
+      const targetDate = updates.date ?? existing.date;
+      const targetTime = updates.time ?? existing.time;
+      const available = getAvailableSlots(targetDate, id);
+      if (!available.includes(targetTime)) {
+        return { ok: false, error: 'slot_unavailable' };
+      }
+    }
+
+    setState((prev) => {
+      const nextNotifs = [...prev.notifications];
+      if (updates.status && updates.status !== existing.status) {
+        nextNotifs.unshift({
+          id: `n-${Date.now()}`,
+          patientEmailOrPhone: existing.email || existing.phone,
+          title: { ar: 'تحديث حالة الموعد', en: 'Appointment Status Updated' },
+          message: {
+            ar: `تم تحديث حالة موعدك (${existing.date}) إلى: ${updates.status}.`,
+            en: `Your appointment (${existing.date}) status is now: ${updates.status}.`,
+          },
+          read: false,
+          createdAt: offsetDateISO(0),
+        });
+      }
+      return {
+        ...prev,
+        appointments: prev.appointments.map((a) => (a.id === id ? { ...a, ...updates } : a)),
+        notifications: nextNotifs,
+        activityLog: appendLog(prev.activityLog, actor, {
+          ar: `تحديث الحجز #${id} للمريض ${existing.patientName}`,
+          en: `Updated booking #${id} for ${existing.patientName}`,
+        }),
+      };
+    });
+    return { ok: true };
+  };
+
+  const addPatient: ClinicDataContextValue['addPatient'] = (patient, actor) => {
+    const created: PatientRecord = {
+      ...patient,
+      id: `pat-${Date.now()}`,
+      visits: [],
+      treatments: [],
+      createdAt: offsetDateISO(0),
+    };
+    setState((prev) => ({
+      ...prev,
+      patients: [created, ...prev.patients],
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: `إضافة ملف مريض جديد: ${patient.name}`,
+        en: `Added patient record: ${patient.name}`,
+      }),
+    }));
+    return created;
+  };
+
+  const updatePatient: ClinicDataContextValue['updatePatient'] = (id, updates, actor) => {
+    setState((prev) => ({
+      ...prev,
+      patients: prev.patients.map((p) => (p.id === id ? { ...p, ...updates } : p)),
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: `تحديث بيانات ملف المريض #${id}`,
+        en: `Updated patient record #${id}`,
+      }),
+    }));
+  };
+
+  const addService: ClinicDataContextValue['addService'] = (service, actor) => {
+    setState((prev) => ({
+      ...prev,
+      services: [service, ...prev.services],
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: `إضافة خدمة جديدة: ${service.title.ar}`,
+        en: `Added service: ${service.title.en}`,
+      }),
+    }));
+  };
+
+  const updateService: ClinicDataContextValue['updateService'] = (slug, updates, actor) => {
+    setState((prev) => ({
+      ...prev,
+      services: prev.services.map((s) => (s.slug === slug ? { ...s, ...updates } : s)),
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: `تحديث خدمة: ${slug}`,
+        en: `Updated service: ${slug}`,
+      }),
+    }));
+  };
+
+  const deleteService: ClinicDataContextValue['deleteService'] = (slug, actor) => {
+    setState((prev) => ({
+      ...prev,
+      services: prev.services.filter((s) => s.slug !== slug),
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: `حذف خدمة: ${slug}`,
+        en: `Deleted service: ${slug}`,
+      }),
+    }));
+  };
+
+  const updateSchedule: ClinicDataContextValue['updateSchedule'] = (schedule, actor) => {
+    setState((prev) => ({
+      ...prev,
+      schedule,
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: 'تحديث جدول العمل وأوقات المواعيد',
+        en: 'Updated clinic work schedule',
+      }),
+    }));
+  };
+
+  const updateContent: ClinicDataContextValue['updateContent'] = (updates, actor) => {
+    setState((prev) => ({
+      ...prev,
+      content: { ...prev.content, ...updates },
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: 'تحديث محتوى الموقع العام',
+        en: 'Updated public website content',
+      }),
+    }));
+  };
+
+  const markNotificationRead = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      notifications: prev.notifications.map((n) => (n.id === id ? { ...n, read: true } : n)),
+    }));
+  };
+
+  const markAllNotificationsRead = (emailOrPhone: string) => {
+    setState((prev) => ({
+      ...prev,
+      notifications: prev.notifications.map((n) =>
+        n.patientEmailOrPhone === emailOrPhone ? { ...n, read: true } : n
+      ),
+    }));
+  };
+
+  const toggleStaffActive = (id: string, actor?: { name: string; role: StaffRole }) => {
+    setState((prev) => ({
+      ...prev,
+      staffUsers: prev.staffUsers.map((u) => (u.id === id ? { ...u, active: !u.active } : u)),
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: `تغيير حالة تفعيل المستخدم #${id}`,
+        en: `Toggled staff active status #${id}`,
+      }),
+    }));
+  };
+
+  const updateStaffRole = (id: string, role: StaffRole, actor?: { name: string; role: StaffRole }) => {
+    setState((prev) => ({
+      ...prev,
+      staffUsers: prev.staffUsers.map((u) => (u.id === id ? { ...u, role } : u)),
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: `تعديل صلاحية المستخدم #${id} إلى ${role}`,
+        en: `Updated staff #${id} role to ${role}`,
+      }),
+    }));
+  };
+
+  const updateStaffEmail = (id: string, newEmail: string, actor?: { name: string; role: StaffRole }) => {
+    const clean = newEmail.trim().toLowerCase();
+    setState((prev) => ({
+      ...prev,
+      staffUsers: prev.staffUsers.map((u) => (u.id === id ? { ...u, email: clean } : u)),
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: `تحديث البريد الإلكتروني لحساب الإدارة إلى ${clean}`,
+        en: `Updated staff email to ${clean}`,
+      }),
+    }));
+  };
+
+  const addStaffUser = (
+    user: Omit<StaffUser, 'id'>,
+    actor?: { name: string; role: StaffRole }
+  ) => {
+    const created: StaffUser = {
+      ...user,
+      id: `staff-${Date.now()}`,
+    };
+    setState((prev) => ({
+      ...prev,
+      staffUsers: [created, ...prev.staffUsers],
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: `إنشاء حساب إداري جديد: ${user.email} (${user.role})`,
+        en: `Created new staff account: ${user.email} (${user.role})`,
+      }),
+    }));
+  };
+
+  const resetDemoData = () => {
+    const fresh: PersistedClinicState = {
+      appointments: INITIAL_APPOINTMENTS,
+      patients: INITIAL_PATIENTS,
+      services: INITIAL_SERVICES,
+      schedule: INITIAL_SCHEDULE,
+      notifications: INITIAL_NOTIFICATIONS,
+      content: INITIAL_CONTENT,
+      staffUsers: DEMO_STAFF_ACCOUNTS,
+      activityLog: INITIAL_ACTIVITY,
+    };
+    setState(fresh);
+  };
+
+  return (
+    <ClinicDataContext.Provider
+      value={{
+        ...state,
+        getAvailableSlots,
+        addAppointment,
+        updateAppointment,
+        addPatient,
+        updatePatient,
+        addService,
+        updateService,
+        deleteService,
+        updateSchedule,
+        updateContent,
+        markNotificationRead,
+        markAllNotificationsRead,
+        toggleStaffActive,
+        updateStaffRole,
+        updateStaffEmail,
+        addStaffUser,
+        resetDemoData,
+      }}
+    >
+      {children}
+    </ClinicDataContext.Provider>
+  );
+};
+
+export function useClinicData(): ClinicDataContextValue {
+  const ctx = useContext(ClinicDataContext);
+  if (!ctx) throw new Error('useClinicData must be used within ClinicDataProvider');
+  return ctx;
+}
