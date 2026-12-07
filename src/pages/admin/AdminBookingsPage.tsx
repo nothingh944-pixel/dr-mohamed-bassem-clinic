@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   Calendar,
   Check,
@@ -103,7 +103,7 @@ export const AdminBookingsPage: React.FC = () => {
               onClick={() => setViewMode(mode)}
               className={`px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                 viewMode === mode
-                  ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg border-navy-900'
+                  ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text border-navy-900'
                   : 'bg-white dark:bg-dark-card text-steel-600 dark:text-dark-muted border-silver-300 dark:border-dark-border'
               }`}
             >
@@ -127,7 +127,7 @@ export const AdminBookingsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setManualOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg text-xs font-bold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-xs font-bold cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>{lang === 'ar' ? 'إضافة حجز يدوي' : 'Add Manual Booking'}</span>
@@ -312,7 +312,7 @@ export const AdminBookingsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setDetailApt(null)}
-              className="w-full py-2.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold text-xs cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-xs cursor-pointer"
             >
               {lang === 'ar' ? 'إغلاق' : 'Close'}
             </button>
@@ -374,7 +374,7 @@ export const AdminBookingsPage: React.FC = () => {
                   onClick={() => setMTime(slot)}
                   className={`py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                     mTime === slot
-                      ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg'
+                      ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text'
                       : 'bg-surface-50 dark:bg-dark-elevated text-navy-900 dark:text-dark-text border-silver-300 dark:border-dark-border'
                   }`}
                 >
@@ -392,7 +392,7 @@ export const AdminBookingsPage: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'حفظ الحجز' : 'Save'}
               </button>

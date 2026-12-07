@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -284,7 +284,7 @@ export const BookPage: React.FC = () => {
               className="mt-8 rounded-3xl bg-white dark:bg-dark-card border border-silver-300 dark:border-dark-border shadow-lg p-6 sm:p-10 space-y-6"
             >
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-navy-900 dark:bg-dark-primary text-silver-200 dark:text-dark-bg flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-navy-900 dark:bg-dark-primary text-silver-200 dark:text-dark-text flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-7 h-7" />
                 </div>
                 <div>
@@ -358,7 +358,7 @@ export const BookPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleEdit}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
                 >
                   <Edit3 className="w-4 h-4" />
                   <span>{lang === 'ar' ? 'تعديل بيانات الحجز' : 'Edit Booking'}</span>
@@ -557,7 +557,7 @@ export const BookPage: React.FC = () => {
                             onClick={() => setForm({ ...form, time: slot })}
                             className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all duration-200 cursor-pointer ${
                               selected
-                                ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg border-navy-900'
+                                ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text border-navy-900'
                                 : 'bg-surface-50 dark:bg-dark-elevated text-navy-900 dark:text-dark-text border-silver-300 dark:border-dark-border hover:border-navy-900 dark:hover:border-dark-primary'
                             }`}
                           >
@@ -594,7 +594,7 @@ export const BookPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-extrabold text-sm sm:text-base hover:bg-steel-600 dark:hover:bg-dark-silver transition-all duration-300 shadow-md cursor-pointer disabled:opacity-75"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-extrabold text-sm sm:text-base hover:bg-steel-600 dark:hover:bg-dark-silver transition-all duration-300 shadow-md cursor-pointer disabled:opacity-75"
               >
                 {isSubmitting ? (
                   <Loader2 className="w-5 h-5 animate-spin" />

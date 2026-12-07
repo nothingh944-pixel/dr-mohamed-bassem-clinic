@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Link, NavLink, Navigate, Outlet } from 'react-router-dom';
 import {
   BarChart3,
@@ -135,7 +135,7 @@ export const AdminLayout: React.FC = () => {
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                     isActive
-                      ? 'bg-white dark:bg-dark-primary text-navy-900 dark:text-dark-bg shadow-sm'
+                      ? 'bg-white dark:bg-dark-primary text-navy-900 dark:text-dark-text shadow-sm'
                       : 'text-silver-300 dark:text-dark-muted hover:bg-white/10 dark:hover:bg-dark-elevated hover:text-white'
                   }`
                 }

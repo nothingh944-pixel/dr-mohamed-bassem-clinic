@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+﻿import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Award,
@@ -63,7 +63,7 @@ export const AboutPage: React.FC = () => {
         <RevealSection className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="rounded-3xl bg-surface-50 dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-7 sm:p-8">
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-11 h-11 rounded-2xl bg-navy-900 dark:bg-dark-primary text-silver-200 dark:text-dark-bg flex items-center justify-center">
+              <div className="w-11 h-11 rounded-2xl bg-navy-900 dark:bg-dark-primary text-silver-200 dark:text-dark-text flex items-center justify-center">
                 <Award className="w-6 h-6" />
               </div>
               <h2 className="text-xl sm:text-2xl font-extrabold text-navy-900 dark:text-dark-text">
@@ -105,7 +105,7 @@ export const AboutPage: React.FC = () => {
         </RevealSection>
       </section>
 
-      <section className="py-14 sm:py-18 bg-surface-50 dark:bg-dark-card/50 border-t border-silver-200/70 dark:border-dark-border">
+      <section className="py-14 sm:py-18 bg-surface-50 dark:bg-dark-section border-t border-silver-200/70 dark:border-dark-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <RevealSection className="rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-7 sm:p-10 mb-12 shadow-xs">
             <div className="flex items-center gap-3 mb-4">
@@ -145,7 +145,7 @@ export const AboutPage: React.FC = () => {
           <RevealSection className="mt-12 text-center">
             <Link
               to="/book"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold hover:bg-steel-600 dark:hover:bg-dark-silver transition-all duration-300 shadow-md hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold hover:bg-steel-600 dark:hover:bg-dark-silver transition-all duration-300 shadow-md hover:-translate-y-0.5"
             >
               <CalendarCheck className="w-5 h-5" />
               <span>{lang === 'ar' ? 'احجز استشارتك الآن' : 'Book Your Consultation'}</span>

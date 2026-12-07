@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -26,7 +26,7 @@ export const QuickContactBar: React.FC = () => {
               `Demo Clinic Phone: ${content.contactPhone}`
             );
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg text-xs sm:text-sm font-bold hover:bg-steel-600 dark:hover:bg-dark-silver transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-xs sm:text-sm font-bold hover:bg-steel-600 dark:hover:bg-dark-silver transition-colors"
         >
           <Phone className="w-4 h-4" />
           <span>{lang === 'ar' ? 'اتصال بالعيادة' : 'Call Clinic'}</span>

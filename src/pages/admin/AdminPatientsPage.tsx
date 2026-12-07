@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Eye, Lock, Plus, Search } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -55,7 +55,7 @@ export const AdminPatientsPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setAddOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg text-xs font-bold cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-xs font-bold cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{lang === 'ar' ? 'إضافة مريض' : 'Add Patient'}</span>
@@ -177,7 +177,7 @@ export const AdminPatientsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleSaveMedicalNote}
-                    className="mt-2 px-4 py-1.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg text-xs font-bold cursor-pointer"
+                    className="mt-2 px-4 py-1.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-xs font-bold cursor-pointer"
                   >
                     {lang === 'ar' ? 'حفظ الملاحظة الطبية' : 'Save Medical Note'}
                   </button>
@@ -253,7 +253,7 @@ export const AdminPatientsPage: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'حفظ' : 'Save'}
               </button>

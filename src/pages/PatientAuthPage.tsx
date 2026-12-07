@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, Info, LogIn, UserPlus } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -130,7 +130,7 @@ export const PatientAuthPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode
 
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>{lang === 'ar' ? 'تسجيل الدخول' : 'Sign In'}</span>
@@ -197,7 +197,7 @@ export const PatientAuthPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode
               </div>
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>{lang === 'ar' ? 'إنشاء الحساب التجريبي' : 'Create Demo Account'}</span>

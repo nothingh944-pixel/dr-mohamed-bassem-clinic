@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Bell, CalendarCheck, Globe, LogIn, Menu, User, X } from 'lucide-react';
@@ -156,9 +156,9 @@ export const Navbar: React.FC = () => {
 
               <Link
                 to="/book"
-                className="hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-50 dark:bg-dark-primary text-navy-900 dark:text-dark-bg text-xs sm:text-sm font-extrabold hover:bg-white dark:hover:bg-dark-silver shadow-sm ring-1 ring-silver-400/50 transition-all duration-300 hover:-translate-y-0.5 whitespace-nowrap shrink-0"
+                className="hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-50 dark:bg-dark-primary text-navy-900 dark:text-dark-text text-xs sm:text-sm font-extrabold hover:bg-white dark:hover:bg-dark-silver shadow-sm ring-1 ring-silver-400/50 transition-all duration-300 hover:-translate-y-0.5 whitespace-nowrap shrink-0"
               >
-                <CalendarCheck className="w-4 h-4 text-steel-600 dark:text-dark-bg" />
+                <CalendarCheck className="w-4 h-4 text-steel-600 dark:text-dark-text" />
                 <span>{lang === 'ar' ? 'احجز موعد' : 'Book'}</span>
               </Link>
 
@@ -266,7 +266,7 @@ export const Navbar: React.FC = () => {
                 <Link
                   to="/book"
                   onClick={() => setMobileOpen(false)}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold hover:bg-steel-600 transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold hover:bg-steel-600 transition-colors"
                 >
                   <CalendarCheck className="w-4 h-4" />
                   <span>{lang === 'ar' ? 'احجز موعدك الآن' : 'Book Appointment'}</span>

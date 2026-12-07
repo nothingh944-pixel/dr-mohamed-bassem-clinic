@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
@@ -39,7 +39,7 @@ export const ScrollToTop: React.FC = () => {
           transition={{ duration: 0.25, ease: LUXURY_EASE }}
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label={lang === 'ar' ? 'الرجوع لأعلى الصفحة' : 'Back to top'}
-          className="fixed bottom-6 end-6 z-40 w-11 h-11 rounded-full bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg shadow-lg hover:bg-steel-600 dark:hover:bg-dark-silver transition-colors duration-200 flex items-center justify-center cursor-pointer ring-2 ring-silver-300/80 dark:ring-dark-border"
+          className="fixed bottom-6 end-6 z-40 w-11 h-11 rounded-full bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text shadow-lg hover:bg-steel-600 dark:hover:bg-dark-silver transition-colors duration-200 flex items-center justify-center cursor-pointer ring-2 ring-silver-300/80 dark:ring-dark-border"
         >
           <ArrowUp className="w-5 h-5" />
         </motion.button>

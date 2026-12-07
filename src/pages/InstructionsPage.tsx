@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarCheck, CheckCircle2, ClipboardList } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -83,7 +83,7 @@ export const InstructionsPage: React.FC = () => {
               onClick={() => setSelectedId(item.id)}
               className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
                 selectedId === item.id
-                  ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg shadow-sm'
+                  ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text shadow-sm'
                   : 'bg-white dark:bg-dark-card text-steel-600 dark:text-dark-muted border border-silver-300 dark:border-dark-border hover:border-navy-900'
               }`}
             >
@@ -95,7 +95,7 @@ export const InstructionsPage: React.FC = () => {
         <RevealSection className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-6 sm:p-8 shadow-xs">
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text flex items-center justify-center">
                 <ClipboardList className="w-5 h-5" />
               </div>
               <h2 className="text-xl font-extrabold text-navy-900 dark:text-dark-text">
@@ -135,7 +135,7 @@ export const InstructionsPage: React.FC = () => {
         <div className="mt-10 text-center">
           <Link
             to="/book"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold hover:bg-steel-600 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold hover:bg-steel-600 transition-colors"
           >
             <CalendarCheck className="w-5 h-5" />
             <span>{lang === 'ar' ? 'احجز موعدك الآن' : 'Book Your Appointment'}</span>

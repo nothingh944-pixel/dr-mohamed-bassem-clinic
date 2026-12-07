@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Info, Maximize2, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -84,7 +84,7 @@ export const GalleryPage: React.FC = () => {
                 }}
                 className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 cursor-pointer ${
                   active
-                    ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg shadow-sm'
+                    ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text shadow-sm'
                     : 'bg-white dark:bg-dark-card text-steel-600 dark:text-dark-muted border border-silver-300 dark:border-dark-border hover:border-navy-900 dark:hover:border-dark-primary hover:text-navy-900 dark:hover:text-dark-text'
                 }`}
               >

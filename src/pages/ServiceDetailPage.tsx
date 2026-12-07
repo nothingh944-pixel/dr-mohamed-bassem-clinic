@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+﻿import React, { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -43,7 +43,7 @@ export const ServiceDetailPage: React.FC = () => {
         </p>
         <Link
           to="/services"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold hover:bg-steel-600 transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold hover:bg-steel-600 transition-colors"
         >
           <BackIcon className="w-4 h-4" />
           <span>{lang === 'ar' ? 'العودة إلى الخدمات' : 'Back to Services'}</span>
@@ -83,7 +83,7 @@ export const ServiceDetailPage: React.FC = () => {
                   {t(service.duration)}
                 </span>
               </div>
-              <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg text-xs font-bold">
+              <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-xs font-bold">
                 {t(service.price)}
               </div>
             </div>
@@ -99,7 +99,7 @@ export const ServiceDetailPage: React.FC = () => {
             <div className="pt-2 flex flex-wrap gap-3">
               <Link
                 to={`/book?service=${service.slug}`}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold hover:bg-steel-600 dark:hover:bg-dark-silver transition-all duration-300 shadow-md hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold hover:bg-steel-600 dark:hover:bg-dark-silver transition-all duration-300 shadow-md hover:-translate-y-0.5"
               >
                 <CalendarCheck className="w-5 h-5" />
                 <span>{lang === 'ar' ? 'احجز موعد لهذه الخدمة' : 'Book This Service'}</span>
@@ -136,7 +136,7 @@ export const ServiceDetailPage: React.FC = () => {
             <div className="space-y-5">
               {service.steps.map((step, idx) => (
                 <div key={idx} className="flex items-start gap-4">
-                  <div className="w-9 h-9 rounded-full bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-extrabold text-sm flex items-center justify-center shrink-0 ring-2 ring-silver-300 dark:ring-dark-border">
+                  <div className="w-9 h-9 rounded-full bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-extrabold text-sm flex items-center justify-center shrink-0 ring-2 ring-silver-300 dark:ring-dark-border">
                     {idx + 1}
                   </div>
                   <div>

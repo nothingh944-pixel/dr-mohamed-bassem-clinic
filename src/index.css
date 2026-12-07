@@ -17,11 +17,12 @@
   --color-silver-200: #dfe5ec;
   --color-surface-50: #f5f7fa;
 
-  /* Dark Mode: Deep Navy Luxury */
+  /* Dark Mode: Professional Deep Navy & Silver */
   --color-dark-bg: #101820;
-  --color-dark-card: #182635;
-  --color-dark-elevated: #223447;
-  --color-dark-primary: #8fafcb;
+  --color-dark-section: #142334;
+  --color-dark-card: #1b2d40;
+  --color-dark-elevated: #24384d;
+  --color-dark-primary: #52677d;
   --color-dark-silver: #b8c4d0;
   --color-dark-text: #f2f5f8;
   --color-dark-muted: #aab7c4;
@@ -39,6 +40,11 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-arabic);
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   html[dir="ltr"] {
@@ -64,7 +70,7 @@
 }
 
 html.dark .medical-grid-bg {
-  background-image: radial-gradient(rgba(143, 175, 203, 0.12) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(184, 196, 208, 0.1) 1px, transparent 1px);
   background-size: 26px 26px;
 }
 

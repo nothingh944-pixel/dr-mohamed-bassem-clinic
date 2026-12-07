@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link } from 'react-router-dom';
 import { Home } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -18,7 +18,7 @@ export const NotFoundPage: React.FC = () => {
       </p>
       <Link
         to="/"
-        className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold hover:bg-steel-600 transition-colors"
+        className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold hover:bg-steel-600 transition-colors"
       >
         <Home className="w-4 h-4" />
         <span>{lang === 'ar' ? 'العودة للرئيسية' : 'Back to Home'}</span>

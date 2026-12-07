@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import {
   Bell,
@@ -36,7 +36,7 @@ const STATUS_LABELS: Record<AppointmentStatus, { ar: string; en: string; cls: st
   completed: {
     ar: 'مكتمل',
     en: 'Completed',
-    cls: 'bg-navy-900 text-white dark:bg-dark-primary dark:text-dark-bg border-navy-900',
+    cls: 'bg-navy-900 text-white dark:bg-dark-primary dark:text-dark-text border-navy-900',
   },
   cancelled: {
     ar: 'ملغي',
@@ -236,7 +236,7 @@ export const PatientPortalPage: React.FC = () => {
                 setRating(5);
                 setReviewComment('');
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg text-xs font-bold hover:bg-steel-600 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-xs font-bold hover:bg-steel-600 cursor-pointer"
             >
               <Star className="w-3.5 h-3.5" />
               <span>{lang === 'ar' ? 'تقييم الزيارة' : 'Rate Visit'}</span>
@@ -264,7 +264,7 @@ export const PatientPortalPage: React.FC = () => {
           <div className="flex flex-wrap gap-2.5">
             <Link
               to="/book"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-dark-primary text-navy-900 dark:text-dark-bg text-xs sm:text-sm font-bold hover:bg-surface-50 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-dark-primary text-navy-900 dark:text-dark-text text-xs sm:text-sm font-bold hover:bg-surface-50 transition-colors"
             >
               <CalendarCheck className="w-4 h-4" />
               <span>{lang === 'ar' ? 'حجز موعد جديد' : 'New Appointment'}</span>
@@ -313,7 +313,7 @@ export const PatientPortalPage: React.FC = () => {
                 to={tab.to}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
                   active
-                    ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg shadow-sm'
+                    ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text shadow-sm'
                     : 'bg-white dark:bg-dark-card text-steel-600 dark:text-dark-muted border border-silver-300 dark:border-dark-border hover:border-navy-900'
                 }`}
               >
@@ -377,7 +377,7 @@ export const PatientPortalPage: React.FC = () => {
               </div>
               <button
                 type="submit"
-                className="px-6 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
+                className="px-6 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
               >
                 {lang === 'ar' ? 'حفظ التغييرات' : 'Save Changes'}
               </button>
@@ -535,7 +535,7 @@ export const PatientPortalPage: React.FC = () => {
                     onClick={() => setEditTime(slot)}
                     className={`py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                       editTime === slot
-                        ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg border-navy-900'
+                        ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text border-navy-900'
                         : 'bg-surface-50 dark:bg-dark-elevated text-navy-900 dark:text-dark-text border-silver-300 dark:border-dark-border'
                     }`}
                   >
@@ -555,7 +555,7 @@ export const PatientPortalPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSaveReschedule}
-                className="px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'حفظ الموعد' : 'Save'}
               </button>
@@ -609,7 +609,7 @@ export const PatientPortalPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSaveReview}
-                className="px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'إرسال التقييم' : 'Submit Review'}
               </button>

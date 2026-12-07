@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+﻿import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CalendarCheck,
@@ -90,7 +90,7 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
         <Link
           to="/admin/bookings"
-          className="px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg text-xs sm:text-sm font-bold hover:bg-steel-600 transition-colors"
+          className="px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-xs sm:text-sm font-bold hover:bg-steel-600 transition-colors"
         >
           {lang === 'ar' ? 'إدارة الحجوزات' : 'Manage Bookings'}
         </Link>

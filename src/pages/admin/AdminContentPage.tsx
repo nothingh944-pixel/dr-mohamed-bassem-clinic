@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -144,7 +144,7 @@ export const AdminContentPage: React.FC = () => {
           </div>
           <button
             type="submit"
-            className="px-6 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
+            className="px-6 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
           >
             {lang === 'ar' ? 'حفظ التعديلات' : 'Save Content'}
           </button>

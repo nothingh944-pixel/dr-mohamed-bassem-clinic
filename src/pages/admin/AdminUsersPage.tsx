@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Plus, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { ROLE_PERMISSIONS, useAuth } from '../../context/AuthContext';
@@ -61,7 +61,7 @@ export const AdminUsersPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg text-xs font-bold cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-xs font-bold cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{lang === 'ar' ? 'إنشاء حساب إداري' : 'Create Staff Account'}</span>
@@ -187,7 +187,7 @@ export const AdminUsersPage: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-xs font-bold cursor-pointer"
               >
                 {lang === 'ar' ? 'إنشاء الحساب' : 'Create'}
               </button>

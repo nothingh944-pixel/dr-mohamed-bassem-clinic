@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+﻿import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -117,9 +117,9 @@ export const HomePage: React.FC = () => {
               >
                 <Link
                   to="/book"
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold text-sm sm:text-base shadow-lg shadow-navy-900/15 hover:bg-steel-600 dark:hover:bg-dark-silver hover:-translate-y-0.5 transition-all duration-300"
+                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-sm sm:text-base shadow-lg shadow-navy-900/15 hover:bg-steel-600 dark:hover:bg-dark-silver hover:-translate-y-0.5 transition-all duration-300"
                 >
-                  <CalendarCheck className="w-5 h-5 text-silver-300 dark:text-dark-bg" />
+                  <CalendarCheck className="w-5 h-5 text-silver-300 dark:text-dark-text" />
                   <span>{lang === 'ar' ? 'احجز موعدك الآن' : 'Book Your Appointment'}</span>
                 </Link>
 
@@ -184,7 +184,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 3. Featured Services */}
-      <section className="py-16 sm:py-22 bg-surface-50 dark:bg-dark-card/50 border-y border-silver-200/70 dark:border-dark-border">
+      <section className="py-16 sm:py-22 bg-surface-50 dark:bg-dark-section border-y border-silver-200/70 dark:border-dark-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <RevealSection>
             <SectionHeader
@@ -213,7 +213,7 @@ export const HomePage: React.FC = () => {
           <RevealSection className="mt-10 text-center">
             <Link
               to="/services"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold text-sm sm:text-base hover:bg-steel-600 dark:hover:bg-dark-silver transition-all duration-300 shadow-sm hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-sm sm:text-base hover:bg-steel-600 dark:hover:bg-dark-silver transition-all duration-300 shadow-sm hover:-translate-y-0.5"
             >
               <span>
                 {lang === 'ar'
@@ -246,7 +246,7 @@ export const HomePage: React.FC = () => {
               return (
                 <StaggerItem key={feat.id}>
                   <div className="group h-full rounded-3xl p-6 bg-surface-50 dark:bg-dark-card border border-silver-300/60 dark:border-dark-border hover:bg-white dark:hover:bg-dark-elevated hover:shadow-lg transition-all duration-300">
-                    <div className="w-12 h-12 rounded-2xl bg-navy-900 dark:bg-dark-primary text-silver-200 dark:text-dark-bg flex items-center justify-center mb-4 ring-1 ring-silver-400/30 group-hover:scale-105 transition-transform duration-300">
+                    <div className="w-12 h-12 rounded-2xl bg-navy-900 dark:bg-dark-primary text-silver-200 dark:text-dark-text flex items-center justify-center mb-4 ring-1 ring-silver-400/30 group-hover:scale-105 transition-transform duration-300">
                       <Icon className="w-6 h-6" />
                     </div>
                     <h3 className="text-lg font-bold text-navy-900 dark:text-dark-text">
@@ -264,7 +264,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 5. Mini Cases Gallery Preview */}
-      <section className="py-16 sm:py-20 bg-surface-50 dark:bg-dark-card/50 border-y border-silver-200/70 dark:border-dark-border">
+      <section className="py-16 sm:py-20 bg-surface-50 dark:bg-dark-section border-y border-silver-200/70 dark:border-dark-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <RevealSection>
             <SectionHeader
@@ -361,7 +361,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 7. FAQ Section */}
-      <section className="py-16 sm:py-20 bg-surface-50 dark:bg-dark-card/50 border-t border-silver-200/70 dark:border-dark-border">
+      <section className="py-16 sm:py-20 bg-surface-50 dark:bg-dark-section border-t border-silver-200/70 dark:border-dark-border">
         <RevealSection className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow={lang === 'ar' ? 'الأسئلة الشائعة' : 'FAQ'}
@@ -409,7 +409,7 @@ export const HomePage: React.FC = () => {
               <div className="pt-2 flex flex-wrap justify-center gap-3">
                 <Link
                   to="/book"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-white dark:bg-dark-primary text-navy-900 dark:text-dark-bg font-extrabold text-sm sm:text-base hover:bg-surface-50 transition-all duration-300 shadow-md hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-white dark:bg-dark-primary text-navy-900 dark:text-dark-text font-extrabold text-sm sm:text-base hover:bg-surface-50 transition-all duration-300 shadow-md hover:-translate-y-0.5"
                 >
                   <CalendarCheck className="w-5 h-5" />
                   <span>{lang === 'ar' ? 'احجز موعدك الآن' : 'Book Appointment Now'}</span>

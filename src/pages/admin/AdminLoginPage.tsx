@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -224,7 +224,7 @@ export const AdminLoginPage: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-extrabold text-sm hover:bg-steel-600 dark:hover:bg-dark-silver transition-colors shadow-md cursor-pointer"
+              className="w-full py-3.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-extrabold text-sm hover:bg-steel-600 dark:hover:bg-dark-silver transition-colors shadow-md cursor-pointer"
             >
               {lang === 'ar' ? 'تسجيل الدخول' : 'Sign In'}
             </button>

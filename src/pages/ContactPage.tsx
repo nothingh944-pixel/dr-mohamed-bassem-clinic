@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   AlertCircle,
@@ -228,7 +228,7 @@ export const ContactPage: React.FC = () => {
           <div className="lg:col-span-7">
             <div className="rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-6 sm:p-10 shadow-xs">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-11 h-11 rounded-2xl bg-navy-900 dark:bg-dark-primary text-silver-200 dark:text-dark-bg flex items-center justify-center">
+                <div className="w-11 h-11 rounded-2xl bg-navy-900 dark:bg-dark-primary text-silver-200 dark:text-dark-text flex items-center justify-center">
                   <MessageSquare className="w-5 h-5" />
                 </div>
                 <div>
@@ -274,7 +274,7 @@ export const ContactPage: React.FC = () => {
                         setSent(false);
                         setForm({ name: '', phone: '', email: '', message: '' });
                       }}
-                      className="px-5 py-2.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg text-sm font-bold hover:bg-steel-600 transition-colors cursor-pointer"
+                      className="px-5 py-2.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-sm font-bold hover:bg-steel-600 transition-colors cursor-pointer"
                     >
                       {lang === 'ar' ? 'إرسال رسالة أخرى' : 'Send Another Message'}
                     </button>
@@ -398,7 +398,7 @@ export const ContactPage: React.FC = () => {
                     <button
                       type="submit"
                       disabled={isSending}
-                      className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-extrabold text-sm hover:bg-steel-600 dark:hover:bg-dark-silver transition-all duration-300 shadow-md cursor-pointer disabled:opacity-75"
+                      className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-extrabold text-sm hover:bg-steel-600 dark:hover:bg-dark-silver transition-all duration-300 shadow-md cursor-pointer disabled:opacity-75"
                     >
                       {isSending ? (
                         <Loader2 className="w-4 h-4 animate-spin" />

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Plus, Trash2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -88,7 +88,7 @@ export const AdminSchedulePage: React.FC = () => {
                   onClick={() => toggleDay(day.id)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
                     active
-                      ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg border-navy-900'
+                      ? 'bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text border-navy-900'
                       : 'bg-surface-50 dark:bg-dark-elevated text-steel-600 dark:text-dark-muted border-silver-300 dark:border-dark-border'
                   }`}
                 >
@@ -222,7 +222,7 @@ export const AdminSchedulePage: React.FC = () => {
 
         <button
           type="submit"
-          className="px-6 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-bg font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
+          className="px-6 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
         >
           {lang === 'ar' ? 'حفظ جدول العمل' : 'Save Work Schedule'}
         </button>
