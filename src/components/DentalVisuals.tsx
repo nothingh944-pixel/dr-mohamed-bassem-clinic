@@ -17,29 +17,21 @@ import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { LUXURY_EASE } from './MotionPrimitives';
 import heroClinicImg from '../assets/hero-clinic.jpg';
+import clinicLogoImg from '../assets/clinic-logo.png';
 
 export const ClinicLogo: React.FC<{ size?: 'sm' | 'md' | 'lg' }> = ({ size = 'md' }) => {
-  const dims = size === 'sm' ? 'w-9 h-9' : size === 'lg' ? 'w-12 h-12' : 'w-10 h-10';
+  const dims =
+    size === 'sm'
+      ? 'h-9 w-auto'
+      : size === 'lg'
+        ? 'h-13 w-auto'
+        : 'h-10 sm:h-11 w-auto';
   return (
-    <div
-      className={`${dims} rounded-xl bg-gradient-to-br from-navy-900 to-steel-600 dark:from-dark-elevated dark:to-dark-primary flex items-center justify-center shadow-sm ring-1 ring-silver-400/35 dark:ring-dark-border shrink-0`}
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 40 40" className="w-6 h-6" fill="none">
-        <path
-          d="M13.5 10.5c-2.8 0-5 2.2-5 5.4 0 5 2.8 13.6 5.5 13.6 1.7 0 2.2-3.9 3.8-6 .9-1.1 1.6-1.5 2.2-1.5s1.3.4 2.2 1.5c1.6 2.1 2.1 6 3.8 6 2.7 0 5.5-8.6 5.5-13.6 0-3.2-2.2-5.4-5-5.4-2 0-3.5 1.1-4.8 1.6-.6.2-1.2.4-1.7.4s-1.1-.2-1.7-.4c-1.3-.5-2.8-1.6-4.8-1.6z"
-          fill="#F5F7FA"
-          stroke="#B8C4D0"
-          strokeWidth="0.8"
-        />
-        <path
-          d="M16 16.5c1.2 1.2 2.6 1.7 4 1.7s2.8-.5 4-1.7"
-          stroke="#172B42"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-    </div>
+    <img
+      src={clinicLogoImg}
+      alt="Dr. Mohamed Bassem Dental Clinic Logo"
+      className={`${dims} object-contain shrink-0 select-none drop-shadow-sm`}
+    />
   );
 };
 
