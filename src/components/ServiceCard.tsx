@@ -5,7 +5,6 @@ import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
 import { DentalService } from '../data/services';
 import { useLanguage } from '../context/LanguageContext';
 import { ServiceIconBadge } from './DentalVisuals';
-import { LUXURY_EASE } from './MotionPrimitives';
 
 export const ServiceCard: React.FC<{ service: DentalService & { price?: { ar: string; en: string } } }> = ({
   service,
@@ -16,9 +15,10 @@ export const ServiceCard: React.FC<{ service: DentalService & { price?: { ar: st
 
   return (
     <motion.article
-      whileHover={shouldReduce ? undefined : { y: -5 }}
-      transition={{ duration: 0.3, ease: LUXURY_EASE }}
-      className="group relative flex flex-col justify-between rounded-3xl bg-white dark:bg-dark-card border border-silver-400/50 dark:border-dark-border border-t-4 border-t-navy-900 dark:border-t-dark-primary p-6 shadow-xs hover:shadow-xl hover:border-silver-400 dark:hover:border-dark-primary/60 transition-all duration-300"
+      whileHover={shouldReduce ? undefined : { y: -7, scale: 1.015 }}
+      whileTap={shouldReduce ? undefined : { scale: 0.99 }}
+      transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+      className="group relative flex flex-col justify-between rounded-3xl bg-white dark:bg-dark-card border border-silver-400/50 dark:border-dark-border border-t-4 border-t-navy-900 dark:border-t-dark-primary p-6 shadow-xs hover:shadow-2xl hover:border-silver-400 dark:hover:border-dark-silver/60 transition-shadow duration-300"
     >
       <div>
         <div className="flex items-start justify-between gap-4 mb-5">

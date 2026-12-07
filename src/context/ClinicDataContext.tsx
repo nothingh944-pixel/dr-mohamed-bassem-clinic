@@ -17,7 +17,7 @@ import {
 } from '../types/clinic';
 import { DEMO_STAFF_ACCOUNTS } from './AuthContext';
 
-const DATA_STORAGE_KEY = 'dr_bassem_clinic_data_v1';
+const DATA_STORAGE_KEY = 'dr_bassem_clinic_data_v2';
 
 function offsetDateISO(days: number): string {
   const d = new Date();

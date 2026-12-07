@@ -88,7 +88,7 @@ export const Navbar: React.FC = () => {
               </Link>
             </motion.div>
 
-            {/* Desktop Navigation */}
+            {/* Desktop Navigation with Smooth Sliding Active Pill */}
             <nav className="hidden xl:flex items-center gap-0.5" aria-label="Main navigation">
               {navLinks.map((item) => (
                 <NavLink
@@ -96,14 +96,25 @@ export const Navbar: React.FC = () => {
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
+                    `relative px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-200 whitespace-nowrap ${
                       isActive
-                        ? 'text-white bg-white/14 dark:bg-dark-elevated ring-1 ring-silver-400/40 dark:ring-dark-border'
-                        : 'text-silver-300 dark:text-dark-muted hover:text-white dark:hover:text-dark-text hover:bg-white/8 dark:hover:bg-dark-elevated/60'
+                        ? 'text-white'
+                        : 'text-silver-300 dark:text-dark-muted hover:text-white dark:hover:text-dark-text'
                     }`
                   }
                 >
-                  {t(item.label)}
+                  {({ isActive }) => (
+                    <>
+                      {isActive && (
+                        <motion.span
+                          layoutId="nav-active-pill"
+                          transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                          className="absolute inset-0 rounded-xl bg-white/14 dark:bg-dark-elevated ring-1 ring-silver-400/40 dark:ring-dark-border -z-10"
+                        />
+                      )}
+                      {t(item.label)}
+                    </>
+                  )}
                 </NavLink>
               ))}
             </nav>

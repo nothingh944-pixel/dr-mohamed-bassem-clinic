@@ -76,9 +76,25 @@ export const HeroClinicVisual: React.FC = () => {
       <div className="absolute -inset-6 bg-gradient-to-tr from-silver-400/25 via-surface-50/40 dark:from-dark-primary/20 dark:via-dark-section/40 to-transparent rounded-[2.5rem] blur-2xl pointer-events-none" />
       <motion.div
         style={{ y: parallaxY }}
-        initial={shouldReduce ? false : { opacity: 0, scale: 0.97, y: 14 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.15, ease: LUXURY_EASE }}
+        initial={shouldReduce ? false : { opacity: 0, scale: 0.95, y: 18 }}
+        animate={
+          shouldReduce
+            ? { opacity: 1 }
+            : {
+                opacity: 1,
+                scale: 1,
+                y: [0, -6, 0],
+              }
+        }
+        transition={
+          shouldReduce
+            ? { duration: 0.3 }
+            : {
+                opacity: { duration: 0.6, delay: 0.12, ease: LUXURY_EASE },
+                scale: { duration: 0.6, delay: 0.12, ease: LUXURY_EASE },
+                y: { duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.7 },
+              }
+        }
         className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 dark:from-dark-card dark:via-dark-section dark:to-dark-bg p-6 sm:p-8 shadow-2xl border border-silver-400/25 dark:border-dark-border"
       >
         <div className="flex items-center justify-between mb-6">

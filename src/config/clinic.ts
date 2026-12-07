@@ -18,12 +18,12 @@ export const CLINIC_CONFIG = {
   },
   // Editable placeholder contact details — replace with real clinic info before launch
   contact: {
-    phoneDisplay: '+20 100 000 0000',
+    phoneDisplay: '01002016245',
     phonePlaceholderNote: {
-      ar: 'رقم هاتف مؤقت قابل للتعديل',
-      en: 'Editable placeholder phone number',
+      ar: 'الرقم المباشر للعيادة وواتساب',
+      en: 'Direct Clinic Phone & WhatsApp',
     },
-    whatsappNumber: '201000000000', // Ready for future WhatsApp deep-link integration
+    whatsappNumber: '201002016245', // Ready for WhatsApp deep-link integration
     email: 'clinic@drmohamedbassem.example',
     address: {
       ar: 'عنوان العيادة المؤقت — [المدينة، الشارع، رقم المبنى]',
