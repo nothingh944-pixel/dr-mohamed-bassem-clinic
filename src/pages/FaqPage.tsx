@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useClinicData } from '../context/ClinicDataContext';
 import { SectionHeader } from '../components/SectionHeader';
 import { Accordion } from '../components/Accordion';
+import { RevealSection } from '../components/MotionPrimitives';
 
 export const FaqPage: React.FC = () => {
   const { lang, t } = useLanguage();
@@ -47,7 +48,7 @@ export const FaqPage: React.FC = () => {
           }
         />
 
-        <div className="mt-8 relative">
+        <RevealSection className="mt-8 relative">
           <Search className="w-5 h-5 text-silver-500 dark:text-dark-muted absolute top-1/2 -translate-y-1/2 start-4 pointer-events-none" />
           <input
             type="search"
@@ -56,16 +57,16 @@ export const FaqPage: React.FC = () => {
             placeholder={lang === 'ar' ? 'ابحث في الأسئلة الشائعة...' : 'Search FAQs...'}
             className="w-full ps-12 pe-4 py-3 rounded-2xl bg-white dark:bg-dark-card border border-silver-300 dark:border-dark-border text-sm text-navy-900 dark:text-dark-text placeholder:text-silver-500 focus:outline-none focus:ring-2 focus:ring-navy-900/15 dark:focus:ring-dark-primary/30"
           />
-        </div>
+        </RevealSection>
 
-        <div className="mt-8">
+        <RevealSection delay={0.05} className="mt-8">
           <Accordion
             items={filtered.map((f) => ({
               question: t(f.question),
               answer: t(f.answer),
             }))}
           />
-        </div>
+        </RevealSection>
       </div>
     </div>
   );

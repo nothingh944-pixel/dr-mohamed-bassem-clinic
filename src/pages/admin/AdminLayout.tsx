@@ -1,5 +1,7 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence } from 'framer-motion';
+import { PageTransition } from '../../components/MotionPrimitives';
 import {
   BarChart3,
   Bell,
@@ -404,7 +406,11 @@ export const AdminLayout: React.FC = () => {
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <Outlet />
+          <AnimatePresence mode="wait">
+            <PageTransition key={useLocation().pathname}>
+              <Outlet />
+            </PageTransition>
+          </AnimatePresence>
         </main>
       </div>
     </div>

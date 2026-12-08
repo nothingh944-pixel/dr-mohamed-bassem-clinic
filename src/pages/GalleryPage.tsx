@@ -6,7 +6,7 @@ import { useClinicData } from '../context/ClinicDataContext';
 import { GALLERY_CATEGORIES, GalleryCategory } from '../data/gallery';
 import { SectionHeader } from '../components/SectionHeader';
 import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
-import { LUXURY_EASE } from '../components/MotionPrimitives';
+import { LUXURY_EASE, RevealSection } from '../components/MotionPrimitives';
 
 export const GalleryPage: React.FC = () => {
   const { lang, t } = useLanguage();
@@ -66,17 +66,17 @@ export const GalleryPage: React.FC = () => {
         />
 
         {/* Clear Ethical Disclaimer */}
-        <div className="max-w-3xl mx-auto mt-6 rounded-2xl bg-white dark:bg-dark-card border border-silver-300 dark:border-dark-border p-4 flex items-start gap-3 text-navy-900 dark:text-dark-text text-sm shadow-xs">
+        <RevealSection className="max-w-3xl mx-auto mt-6 rounded-2xl bg-white dark:bg-dark-card border border-silver-300 dark:border-dark-border p-4 flex items-start gap-3 text-navy-900 dark:text-dark-text text-sm shadow-xs">
           <Info className="w-5 h-5 text-steel-600 dark:text-dark-silver shrink-0 mt-0.5" />
           <p>
             {lang === 'ar'
               ? 'تنويه أخلاقي: جميع الصور والنماذج المعروضة هنا هي أمثلة تعليمية وتوضيحية تجريبية فقط لشرح الإجراءات الطبية، ولا تمثل حالات مرضى حقيقيين أو نتائج علاج فعلية للدكتور محمد باسم.'
               : 'Ethical Notice: All images shown here are illustrative educational samples only and do not represent actual patient cases or guaranteed clinical outcomes.'}
           </p>
-        </div>
+        </RevealSection>
 
         {/* Category Filters */}
-        <div className="mt-8 flex flex-wrap justify-center gap-2">
+        <RevealSection delay={0.05} className="mt-8 flex flex-wrap justify-center gap-2">
           {GALLERY_CATEGORIES.map((cat) => {
             const active = activeCategory === cat.id;
             return (
@@ -97,7 +97,7 @@ export const GalleryPage: React.FC = () => {
               </button>
             );
           })}
-        </div>
+        </RevealSection>
 
         {/* Gallery Grid */}
         {filteredItems.length === 0 ? (

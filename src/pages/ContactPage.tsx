@@ -18,7 +18,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useClinicData } from '../context/ClinicDataContext';
 import { SectionHeader } from '../components/SectionHeader';
 import { QuickContactBar } from '../components/QuickContactBar';
-import { LUXURY_EASE } from '../components/MotionPrimitives';
+import { LUXURY_EASE, RevealSection } from '../components/MotionPrimitives';
 
 interface ContactFormState {
   name: string;
@@ -110,9 +110,9 @@ export const ContactPage: React.FC = () => {
           }
         />
 
-        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <RevealSection className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-5 space-y-6">
-            <div className="rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-6 sm:p-7 space-y-5 shadow-xs">
+            <div className="luxury-card rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-6 sm:p-7 space-y-5 shadow-xs">
               <div className="rounded-2xl bg-surface-50 dark:bg-dark-elevated border border-silver-300 dark:border-dark-border p-3.5 flex items-start gap-2.5 text-navy-900 dark:text-dark-text text-xs sm:text-sm">
                 <Info className="w-4 h-4 text-steel-600 dark:text-dark-primary shrink-0 mt-0.5" />
                 <span>
@@ -412,7 +412,7 @@ export const ContactPage: React.FC = () => {
               </AnimatePresence>
             </div>
           </div>
-        </div>
+        </RevealSection>
       </div>
     </div>
   );

@@ -16,7 +16,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { useClinicData } from '../context/ClinicDataContext';
 import { SectionHeader } from '../components/SectionHeader';
-import { LUXURY_EASE } from '../components/MotionPrimitives';
+import { LUXURY_EASE, RevealSection } from '../components/MotionPrimitives';
 
 interface BookingFormState {
   patientName: string;
@@ -245,14 +245,14 @@ export const BookPage: React.FC = () => {
           }
         />
 
-        <div className="mt-6 rounded-2xl bg-white dark:bg-dark-card border border-silver-300 dark:border-dark-border p-4 flex items-start gap-3 text-navy-900 dark:text-dark-text text-sm shadow-xs">
+        <RevealSection className="mt-6 rounded-2xl bg-white dark:bg-dark-card border border-silver-300 dark:border-dark-border p-4 flex items-start gap-3 text-navy-900 dark:text-dark-text text-sm shadow-xs">
           <Info className="w-5 h-5 text-steel-600 dark:text-dark-primary shrink-0 mt-0.5" />
           <p>
             {lang === 'ar'
               ? 'حجز تجريبي (واجهة أمامية): يتم حفظ الموعد محليًا لعرضه في "مواعيدي" ولوحة التحكم التجريبية، ولم يتم إرساله فعليًا للعيادة.'
               : 'Demo Booking (Frontend Only): Saved locally to preview in My Appointments and Admin Dashboard; NOT sent to a live clinic server.'}
           </p>
-        </div>
+        </RevealSection>
 
         <AnimatePresence>
           {cancelledNotice && (

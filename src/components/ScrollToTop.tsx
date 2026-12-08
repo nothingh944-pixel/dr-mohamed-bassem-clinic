@@ -38,8 +38,9 @@ export const ScrollToTop: React.FC = () => {
           exit={shouldReduce ? undefined : { opacity: 0, scale: 0.85, y: 10 }}
           transition={{ duration: 0.25, ease: LUXURY_EASE }}
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          title={lang === 'ar' ? 'الرجوع لأعلى الصفحة' : 'Back to top'}
           aria-label={lang === 'ar' ? 'الرجوع لأعلى الصفحة' : 'Back to top'}
-          className="fixed bottom-6 end-6 z-40 w-11 h-11 rounded-full bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text shadow-lg hover:bg-steel-600 dark:hover:bg-dark-silver transition-colors duration-200 flex items-center justify-center cursor-pointer ring-2 ring-silver-300/80 dark:ring-dark-border"
+          className="luxury-btn fixed bottom-6 end-6 z-40 w-11 h-11 rounded-full bg-navy-900/95 dark:bg-dark-primary/95 backdrop-blur-sm text-white dark:text-dark-text shadow-lg hover:shadow-xl hover:-translate-y-1 hover:bg-navy-800 dark:hover:bg-dark-silver flex items-center justify-center cursor-pointer ring-2 ring-silver-300/80 dark:ring-dark-border"
         >
           <ArrowUp className="w-5 h-5" />
         </motion.button>

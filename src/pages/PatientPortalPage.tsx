@@ -162,7 +162,7 @@ export const PatientPortalPage: React.FC = () => {
     return (
       <div
         key={apt.id}
-        className="rounded-2xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-5 space-y-3 shadow-xs"
+        className="luxury-card rounded-2xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-5 space-y-3 shadow-xs"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>

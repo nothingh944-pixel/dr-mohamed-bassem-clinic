@@ -4,6 +4,7 @@ import { AlertCircle, Info, LogIn, UserPlus } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { SectionHeader } from '../components/SectionHeader';
+import { RevealSection } from '../components/MotionPrimitives';
 
 export const PatientAuthPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => {
   const { lang } = useLanguage();
@@ -95,16 +96,16 @@ export const PatientAuthPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode
           }
         />
 
-        <div className="mt-6 rounded-2xl bg-white dark:bg-dark-card border border-silver-300 dark:border-dark-border p-4 flex items-start gap-2.5 text-xs sm:text-sm text-steel-600 dark:text-dark-muted">
+        <RevealSection className="mt-6 rounded-2xl bg-white dark:bg-dark-card border border-silver-300 dark:border-dark-border p-4 flex items-start gap-2.5 text-xs sm:text-sm text-steel-600 dark:text-dark-muted">
           <Info className="w-4 h-4 text-navy-900 dark:text-dark-primary shrink-0 mt-0.5" />
           <span>
             {lang === 'ar'
               ? 'حساب تجريبي للواجهة الأمامية: لا يتم حفظ كلمات مرور حقيقية، والبيانات مخزنة محليًا بالمتصفح فقط.'
               : 'Frontend demo auth: no real passwords are stored; session data is local to your browser.'}
           </span>
-        </div>
+        </RevealSection>
 
-        <div className="mt-6 rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-6 sm:p-8 shadow-sm">
+        <RevealSection delay={0.05} className="mt-6 luxury-card rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-6 sm:p-8 shadow-sm">
           {error && (
             <div className="mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-3 flex items-center gap-2 text-xs text-rose-700 dark:text-rose-200 font-semibold">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -210,7 +211,7 @@ export const PatientAuthPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode
               </p>
             </form>
           )}
-        </div>
+        </RevealSection>
       </div>
     </div>
   );

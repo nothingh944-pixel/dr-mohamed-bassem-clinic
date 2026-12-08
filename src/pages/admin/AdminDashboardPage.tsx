@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useClinicData } from '../../context/ClinicDataContext';
+import { RevealSection, StaggerGrid, StaggerItem } from '../../components/MotionPrimitives';
 
 export const AdminDashboardPage: React.FC = () => {
   const { lang, t } = useLanguage();
@@ -97,30 +98,29 @@ export const AdminDashboardPage: React.FC = () => {
       </div>
 
       {/* KPI Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+      <StaggerGrid className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {kpis.map((kpi, idx) => {
           const Icon = kpi.icon;
           return (
-            <div
-              key={idx}
-              className="rounded-2xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-4 sm:p-5 shadow-xs"
-            >
-              <div className="w-10 h-10 rounded-xl bg-surface-50 dark:bg-dark-elevated border border-silver-300 dark:border-dark-border flex items-center justify-center mb-3">
-                <Icon className="w-5 h-5 text-navy-900 dark:text-dark-primary" />
+            <StaggerItem key={idx}>
+              <div className="luxury-card h-full rounded-2xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-4 sm:p-5 shadow-xs">
+                <div className="w-10 h-10 rounded-xl bg-surface-50 dark:bg-dark-elevated border border-silver-300 dark:border-dark-border flex items-center justify-center mb-3">
+                  <Icon className="w-5 h-5 text-navy-900 dark:text-dark-primary" />
+                </div>
+                <div className="text-2xl font-extrabold text-navy-900 dark:text-dark-text">
+                  {kpi.value}
+                </div>
+                <div className="text-xs font-semibold text-steel-600 dark:text-dark-muted mt-0.5">
+                  {t(kpi.label)}
+                </div>
               </div>
-              <div className="text-2xl font-extrabold text-navy-900 dark:text-dark-text">
-                {kpi.value}
-              </div>
-              <div className="text-xs font-semibold text-steel-600 dark:text-dark-muted mt-0.5">
-                {t(kpi.label)}
-              </div>
-            </div>
+            </StaggerItem>
           );
         })}
-      </div>
+      </StaggerGrid>
 
       {/* Weekly & Monthly Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <RevealSection className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-6 shadow-xs">
           <h2 className="text-base font-extrabold text-navy-900 dark:text-dark-text mb-1">
             {lang === 'ar' ? 'إحصائيات الحجوزات الأسبوعية (تجريبي)' : 'Weekly Bookings (Demo)'}
@@ -166,10 +166,10 @@ export const AdminDashboardPage: React.FC = () => {
             ))}
           </div>
         </div>
-      </div>
+      </RevealSection>
 
       {/* Recent Bookings */}
-      <div className="rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-6 shadow-xs overflow-x-auto">
+      <RevealSection delay={0.05} className="rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-6 shadow-xs overflow-x-auto">
         <h2 className="text-base font-extrabold text-navy-900 dark:text-dark-text mb-4">
           {lang === 'ar' ? 'أحدث الحجوزات' : 'Recent Appointments'}
         </h2>
@@ -199,7 +199,7 @@ export const AdminDashboardPage: React.FC = () => {
             ))}
           </tbody>
         </table>
-      </div>
+      </RevealSection>
     </div>
   );
 };

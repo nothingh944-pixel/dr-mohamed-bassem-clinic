@@ -1,4 +1,5 @@
 import React from 'react';
+import { RevealText } from './MotionPrimitives';
 
 interface SectionHeaderProps {
   eyebrow?: string;
@@ -20,7 +21,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   const alignment = align === 'center' ? 'text-center mx-auto' : 'text-start';
   const HeadingTag = as;
   return (
-    <div className={`max-w-2xl ${alignment}`}>
+    <RevealText className={`max-w-2xl ${alignment}`}>
       {eyebrow && (
         <span
           className={`inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold tracking-wide mb-3 ${
@@ -48,6 +49,6 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
           {subtitle}
         </p>
       )}
-    </div>
+    </RevealText>
   );
 };

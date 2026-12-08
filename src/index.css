@@ -74,8 +74,49 @@ html.dark .medical-grid-bg {
   background-size: 26px 26px;
 }
 
+/* Luxury calm hover & transition utilities */
+.luxury-card {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+}
+
+.luxury-card:hover {
+  transform: translateY(-4px);
+}
+
+.luxury-btn {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+.luxury-btn:active {
+  transform: scale(0.98);
+}
+
+.luxury-img-zoom {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .luxury-img-zoom,
+.luxury-img-zoom:hover {
+  transform: scale(1.035);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .luxury-card,
+  .luxury-card:hover,
+  .luxury-btn,
+  .luxury-btn:active,
+  .luxury-img-zoom,
+  .group:hover .luxury-img-zoom,
+  .luxury-img-zoom:hover {
+    transition: none !important;
+    transform: none !important;
   }
 }

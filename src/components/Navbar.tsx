@@ -16,6 +16,7 @@ export const Navbar: React.FC = () => {
   const { notifications } = useClinicData();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
   const location = useLocation();
   const shouldReduce = useReducedMotion();
 
@@ -30,13 +31,41 @@ export const Navbar: React.FC = () => {
 
   useEffect(() => {
     setMobileOpen(false);
+    setHeaderHidden(false);
   }, [location.pathname, location.hash]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    let lastY = window.scrollY;
+    let ticking = false;
+
+    const updateScroll = () => {
+      const currentY = window.scrollY;
+      setScrolled(currentY > 12);
+
+      if (mobileOpen || shouldReduce) {
+        setHeaderHidden(false);
+      } else if (currentY < 88) {
+        setHeaderHidden(false);
+      } else if (currentY > lastY + 8) {
+        setHeaderHidden(true);
+      } else if (currentY < lastY - 6) {
+        setHeaderHidden(false);
+      }
+
+      lastY = currentY;
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateScroll);
+        ticking = true;
+      }
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [mobileOpen, shouldReduce]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -61,7 +90,10 @@ export const Navbar: React.FC = () => {
   return (
     <>
       <header
-        className={`sticky top-0 z-50 transition-all duration-300 ${
+        onFocusCapture={() => setHeaderHidden(false)}
+        className={`sticky top-0 z-50 transition-all duration-380 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          headerHidden ? '-translate-y-full' : 'translate-y-0'
+        } ${
           scrolled
             ? 'bg-navy-900/92 dark:bg-dark-card/92 backdrop-blur-md shadow-lg border-b border-silver-400/30 dark:border-dark-border'
             : 'bg-navy-900 dark:bg-dark-card border-b border-silver-400/20 dark:border-dark-border'

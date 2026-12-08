@@ -29,6 +29,7 @@ import {
   RevealSection,
   StaggerGrid,
   StaggerItem,
+  ZoomInImage,
 } from '../components/MotionPrimitives';
 
 export const HomePage: React.FC = () => {
@@ -139,7 +140,9 @@ export const HomePage: React.FC = () => {
             </motion.div>
 
             <div className="lg:col-span-6">
-              <HeroClinicVisual />
+              <ZoomInImage>
+                <HeroClinicVisual />
+              </ZoomInImage>
             </div>
           </div>
         </div>
@@ -150,7 +153,9 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <RevealSection className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-5">
-              <DoctorPortraitVisual compact />
+              <ZoomInImage>
+                <DoctorPortraitVisual compact />
+              </ZoomInImage>
             </div>
 
             <div className="lg:col-span-7 space-y-5">
