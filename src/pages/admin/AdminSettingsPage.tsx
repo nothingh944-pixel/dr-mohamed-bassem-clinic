@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, Database, RotateCcw, Shield } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Database, Shield } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
@@ -8,18 +8,15 @@ import { useClinicData } from '../../context/ClinicDataContext';
 export const AdminSettingsPage: React.FC = () => {
   const { lang, t } = useLanguage();
   const { adminUser, updateAdminAccountEmail, updateAdminPassword } = useAuth();
-  const { activityLog, updateStaffEmail, resetDemoData } = useClinicData();
+  const { activityLog, updateStaffEmail, adminSoundEnabled, toggleAdminSound } = useClinicData();
 
-  const [emailInput, setEmailInput] = useState(adminUser?.email ?? 'admin@drbassemclinic.com');
+  const [emailInput, setEmailInput] = useState(adminUser?.email ?? 'loloomohamed1010@gmail.com');
   const [emailSaved, setEmailSaved] = useState(false);
   const [emailError, setEmailError] = useState<string | null>(null);
 
   const [newPw, setNewPw] = useState('');
   const [pwSaved, setPwSaved] = useState(false);
   const [pwError, setPwError] = useState<string | null>(null);
-
-  const [emailAlerts, setEmailAlerts] = useState(true);
-  const [twoFactorDemo, setTwoFactorDemo] = useState(false);
 
   const actor = adminUser ? { name: t(adminUser.name), role: adminUser.role } : undefined;
 
@@ -190,42 +187,32 @@ export const AdminSettingsPage: React.FC = () => {
         </form>
       </div>
 
-      {/* Notifications & Security Toggles */}
+      {/* Notifications & Security Settings */}
       <div className="rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-6 space-y-4">
         <h2 className="text-base font-extrabold text-navy-900 dark:text-dark-text flex items-center gap-2">
           <Shield className="w-4 h-4 text-steel-600 dark:text-dark-primary" />
           <span>{lang === 'ar' ? 'الإشعارات والأمان' : 'Notifications & Security'}</span>
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label className="flex items-center justify-between gap-3 text-sm text-navy-900 dark:text-dark-text cursor-pointer">
-            <span>{lang === 'ar' ? 'تنبيهات الحجوزات الجديدة' : 'New booking alerts'}</span>
+          <label className="flex items-center justify-between gap-3 text-sm text-navy-900 dark:text-dark-text cursor-pointer rounded-2xl bg-surface-50 dark:bg-dark-elevated border border-silver-200 dark:border-dark-border px-4 py-3">
+            <span>
+              {lang === 'ar'
+                ? 'صوت التنبيه عند وصول حجز أو رسالة جديدة'
+                : 'Alert sound on new booking or message'}
+            </span>
             <input
               type="checkbox"
-              checked={emailAlerts}
-              onChange={(e) => setEmailAlerts(e.target.checked)}
+              checked={adminSoundEnabled}
+              onChange={toggleAdminSound}
               className="w-4 h-4"
             />
           </label>
-          <label className="flex items-center justify-between gap-3 text-sm text-navy-900 dark:text-dark-text cursor-pointer">
-            <span>{lang === 'ar' ? 'التحقق الثنائي (تجريبي)' : 'Two-Factor Auth (Demo)'}</span>
-            <input
-              type="checkbox"
-              checked={twoFactorDemo}
-              onChange={(e) => setTwoFactorDemo(e.target.checked)}
-              className="w-4 h-4"
-            />
-          </label>
-        </div>
-
-        <div className="pt-3 border-t border-silver-200 dark:border-dark-border">
-          <button
-            type="button"
-            onClick={resetDemoData}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-silver-300 dark:border-dark-border text-xs font-bold text-navy-900 dark:text-dark-text hover:bg-surface-50 dark:hover:bg-dark-elevated cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>{lang === 'ar' ? 'إعادة ضبط البيانات التجريبية' : 'Reset Demo Data'}</span>
-          </button>
+          <div className="flex items-center justify-between gap-3 text-sm text-navy-900 dark:text-dark-text rounded-2xl bg-surface-50 dark:bg-dark-elevated border border-silver-200 dark:border-dark-border px-4 py-3">
+            <span>{lang === 'ar' ? 'حالة مصادقة الإدارة' : 'Admin Auth Status'}</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200 text-xs font-bold">
+              {lang === 'ar' ? 'Supabase Auth مفعّل' : 'Supabase Auth Active'}
+            </span>
+          </div>
         </div>
       </div>
 
