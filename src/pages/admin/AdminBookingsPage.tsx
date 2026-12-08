@@ -15,6 +15,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useClinicData } from '../../context/ClinicDataContext';
 import { Appointment, AppointmentStatus } from '../../types/clinic';
 import { sendAutomatedWhatsAppConfirmation } from '../../lib/supabaseSync';
+import { buildWhatsAppUrl } from '../../lib/whatsapp';
 
 export const AdminBookingsPage: React.FC = () => {
   const { lang, t } = useLanguage();
@@ -79,15 +80,13 @@ export const AdminBookingsPage: React.FC = () => {
   };
 
   const buildWhatsAppConfirm = (apt: Appointment) => {
-    const rawDigits = apt.phone.replace(/[^\d]/g, '');
-    const waDigits = rawDigits.startsWith('01') ? `2${rawDigits}` : rawDigits;
     const svc = getServiceTitle(apt.serviceSlug);
     const msg =
       lang === 'ar'
         ? `مرحبًا ${apt.patientName}، تم تأكيد حجز موعدك في عيادة د. محمد باسم.\nالخدمة: ${svc}\nالتاريخ: ${apt.date}\nالوقت: ${apt.time}\nيسعدنا استقبالكم!`
         : `Hello ${apt.patientName}, your appointment at Dr. Mohamed Bassem Dental Clinic has been confirmed.\nService: ${svc}\nDate: ${apt.date}\nTime: ${apt.time}\nWe look forward to seeing you!`;
     return {
-      url: `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`,
+      url: buildWhatsAppUrl(apt.phone, msg),
       msg,
     };
   };

@@ -15,6 +15,7 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { useClinicData } from '../../context/ClinicDataContext';
 import { ContactMessage } from '../../types/clinic';
+import { buildWhatsAppUrl } from '../../lib/whatsapp';
 
 export const AdminMessagesPage: React.FC = () => {
   const { lang } = useLanguage();
@@ -63,14 +64,12 @@ export const AdminMessagesPage: React.FC = () => {
   });
 
   const buildWhatsAppLink = (m: ContactMessage, customText?: string) => {
-    const digits = m.phone.replace(/[^\d]/g, '');
-    const waDigits = digits.startsWith('01') ? `2${digits}` : digits;
     const text =
       customText?.trim() ||
       (lang === 'ar'
         ? `مرحبًا ${m.senderName}، نشكرك على تواصلك مع عيادة د. محمد باسم بخصوص رسالتك.`
         : `Hello ${m.senderName}, thank you for contacting Dr. Mohamed Bassem Dental Clinic.`);
-    return `https://wa.me/${waDigits}?text=${encodeURIComponent(text)}`;
+    return buildWhatsAppUrl(m.phone, text);
   };
 
   const handleOpenMessage = async (m: ContactMessage) => {
