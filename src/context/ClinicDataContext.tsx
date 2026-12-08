@@ -3,6 +3,17 @@ import { CLINIC_CONFIG, BilingualText } from '../config/clinic';
 import { DENTAL_SERVICES } from '../data/services';
 import { GALLERY_ITEMS, GalleryItem } from '../data/gallery';
 import { DOCTOR_PROFILE, GENERAL_FAQS, SAMPLE_TESTIMONIALS } from '../data/homeData';
+import { isSupabaseConfigured } from '../lib/supabase';
+import {
+  deleteGalleryItemFromSupabase,
+  deleteServiceFromSupabase,
+  fetchSupabaseClinicData,
+  syncAppointmentToSupabase,
+  syncConfigToSupabase,
+  syncGalleryItemToSupabase,
+  syncPatientToSupabase,
+  syncServiceToSupabase,
+} from '../lib/supabaseSync';
 import {
   ActivityLogEntry,
   Appointment,
@@ -338,6 +349,30 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
+  // Load live data from Supabase when configured (VITE_SUPABASE_ANON_KEY set)
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    let active = true;
+    fetchSupabaseClinicData().then((remote) => {
+      if (!active || !remote) return;
+      setState((prev) => ({
+        ...prev,
+        appointments: remote.appointments ?? prev.appointments,
+        services: remote.services ?? prev.services,
+        patients: remote.patients ?? prev.patients,
+        schedule: remote.schedule ?? prev.schedule,
+        content: {
+          ...prev.content,
+          ...(remote.content ?? {}),
+          gallery: remote.gallery ?? prev.content.gallery,
+        },
+      }));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const appendLog = (
     prevLog: ActivityLogEntry[],
     actor: { name: string; role: StaffRole } | undefined,
@@ -426,6 +461,7 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         en: `Added booking for ${apt.patientName}`,
       }),
     }));
+    void syncAppointmentToSupabase(created);
     return { ok: true, appointment: created };
   };
 
@@ -467,6 +503,7 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         }),
       };
     });
+    void syncAppointmentToSupabase({ ...existing, ...updates });
     return { ok: true };
   };
 
@@ -486,10 +523,12 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         en: `Added patient record: ${patient.name}`,
       }),
     }));
+    void syncPatientToSupabase(created);
     return created;
   };
 
   const updatePatient: ClinicDataContextValue['updatePatient'] = (id, updates, actor) => {
+    const existing = state.patients.find((p) => p.id === id);
     setState((prev) => ({
       ...prev,
       patients: prev.patients.map((p) => (p.id === id ? { ...p, ...updates } : p)),
@@ -498,6 +537,7 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         en: `Updated patient record #${id}`,
       }),
     }));
+    if (existing) void syncPatientToSupabase({ ...existing, ...updates });
   };
 
   const addService: ClinicDataContextValue['addService'] = (service, actor) => {
@@ -509,9 +549,11 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         en: `Added service: ${service.title.en}`,
       }),
     }));
+    void syncServiceToSupabase(service);
   };
 
   const updateService: ClinicDataContextValue['updateService'] = (slug, updates, actor) => {
+    const existing = state.services.find((s) => s.slug === slug);
     setState((prev) => ({
       ...prev,
       services: prev.services.map((s) => (s.slug === slug ? { ...s, ...updates } : s)),
@@ -520,6 +562,7 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         en: `Updated service: ${slug}`,
       }),
     }));
+    if (existing) void syncServiceToSupabase({ ...existing, ...updates });
   };
 
   const deleteService: ClinicDataContextValue['deleteService'] = (slug, actor) => {
@@ -531,6 +574,7 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         en: `Deleted service: ${slug}`,
       }),
     }));
+    void deleteServiceFromSupabase(slug);
   };
 
   const updateSchedule: ClinicDataContextValue['updateSchedule'] = (schedule, actor) => {
@@ -542,9 +586,11 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         en: 'Updated clinic work schedule',
       }),
     }));
+    void syncConfigToSupabase(schedule, state.content);
   };
 
   const updateContent: ClinicDataContextValue['updateContent'] = (updates, actor) => {
+    const nextContent = { ...state.content, ...updates };
     setState((prev) => ({
       ...prev,
       content: { ...prev.content, ...updates },
@@ -553,6 +599,7 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         en: 'Updated public website content',
       }),
     }));
+    void syncConfigToSupabase(state.schedule, nextContent);
   };
 
   const addGalleryItem: ClinicDataContextValue['addGalleryItem'] = (item, actor) => {
@@ -564,9 +611,11 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         en: `Added gallery case: ${item.title.en}`,
       }),
     }));
+    void syncGalleryItemToSupabase(item);
   };
 
   const updateGalleryItem: ClinicDataContextValue['updateGalleryItem'] = (id, updates, actor) => {
+    const existing = state.content.gallery.find((g) => g.id === id);
     setState((prev) => ({
       ...prev,
       content: {
@@ -578,6 +627,7 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         en: `Updated gallery case #${id}`,
       }),
     }));
+    if (existing) void syncGalleryItemToSupabase({ ...existing, ...updates });
   };
 
   const deleteGalleryItem: ClinicDataContextValue['deleteGalleryItem'] = (id, actor) => {
@@ -592,6 +642,7 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         en: `Deleted gallery case #${id}`,
       }),
     }));
+    void deleteGalleryItemFromSupabase(id);
   };
 
   const markNotificationRead = (id: string) => {

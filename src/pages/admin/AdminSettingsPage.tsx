@@ -1,6 +1,7 @@
 ﻿import React, { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, RotateCcw, Shield } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Database, RotateCcw, Shield } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { isSupabaseConfigured } from '../../lib/supabase';
 import {
   setDemoAdminPassword,
   useAuth,
@@ -80,6 +81,38 @@ export const AdminSettingsPage: React.FC = () => {
       <h1 className="text-2xl font-extrabold text-navy-900 dark:text-dark-text">
         {lang === 'ar' ? 'إعدادات النظام والحساب الإداري' : 'System & Admin Account Settings'}
       </h1>
+
+      {/* Supabase Connection Status */}
+      <div className="rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-surface-50 dark:bg-dark-elevated border border-silver-300 dark:border-dark-border flex items-center justify-center">
+            <Database className="w-5 h-5 text-navy-900 dark:text-dark-silver" />
+          </div>
+          <div>
+            <div className="text-sm font-extrabold text-navy-900 dark:text-dark-text">
+              {lang === 'ar' ? 'حالة قاعدة البيانات (Supabase)' : 'Database Status (Supabase)'}
+            </div>
+            <div className="text-xs text-steel-600 dark:text-dark-muted" dir="ltr">
+              https://fffavjmjlouvqaypuerx.supabase.co
+            </div>
+          </div>
+        </div>
+        <span
+          className={`px-3 py-1.5 rounded-full text-xs font-bold ${
+            isSupabaseConfigured
+              ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
+              : 'bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200'
+          }`}
+        >
+          {isSupabaseConfigured
+            ? lang === 'ar'
+              ? 'متصل بـ Supabase'
+              : 'Connected'
+            : lang === 'ar'
+              ? 'وضع تجريبي محلي (أضف VITE_SUPABASE_ANON_KEY للربط)'
+              : 'Local Demo Mode (Set VITE_SUPABASE_ANON_KEY)'}
+        </span>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Edit Admin Email */}
