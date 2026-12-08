@@ -128,6 +128,9 @@ export interface ActivityLogEntry {
 }
 
 export interface EditableSiteContent {
+  logoUrl?: string;
+  heroImageUrl?: string;
+  doctorImageUrl?: string;
   doctorBio: BilingualText;
   doctorPhilosophy: BilingualText;
   contactPhone: string;

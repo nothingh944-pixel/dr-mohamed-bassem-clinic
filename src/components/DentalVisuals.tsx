@@ -14,11 +14,13 @@ import {
 import { ServiceIconKey } from '../data/services';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
+import { useClinicData } from '../context/ClinicDataContext';
 import { LUXURY_EASE } from './MotionPrimitives';
 import heroClinicImg from '../assets/hero-clinic.jpg';
 import clinicLogoImg from '../assets/clinic-logo.png';
 
 export const ClinicLogo: React.FC<{ size?: 'sm' | 'md' | 'lg' }> = ({ size = 'md' }) => {
+  const { content } = useClinicData();
   const dims =
     size === 'sm'
       ? 'h-9 w-auto'
@@ -27,9 +29,9 @@ export const ClinicLogo: React.FC<{ size?: 'sm' | 'md' | 'lg' }> = ({ size = 'md
         : 'h-10 sm:h-11 w-auto';
   return (
     <img
-      src={clinicLogoImg}
+      src={content.logoUrl || clinicLogoImg}
       alt="Dr. Mohamed Bassem Dental Clinic Logo"
-      className={`${dims} object-contain shrink-0 select-none drop-shadow-sm`}
+      className={`${dims} object-contain shrink-0 select-none drop-shadow-sm rounded-lg`}
     />
   );
 };
@@ -54,6 +56,7 @@ export const ServiceIconBadge: React.FC<{
 
 export const HeroClinicVisual: React.FC = () => {
   const { lang } = useLanguage();
+  const { content } = useClinicData();
   const containerRef = useRef<HTMLDivElement>(null);
   const shouldReduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -84,10 +87,10 @@ export const HeroClinicVisual: React.FC = () => {
           </span>
         </div>
 
-        {/* New Hero Clinic Photograph — cropped cleanly, responsive, object-cover */}
+        {/* Hero Clinic Photograph — dynamic from Admin Content or default */}
         <div className="group relative rounded-2xl overflow-hidden border border-silver-300/40 dark:border-dark-border shadow-lg bg-navy-950">
           <img
-            src={heroClinicImg}
+            src={content.heroImageUrl || heroClinicImg}
             alt={
               lang === 'ar'
                 ? 'عيادة د. محمد باسم لطب وتجميل الأسنان'
@@ -133,6 +136,8 @@ export const HeroClinicVisual: React.FC = () => {
 export const DoctorPortraitVisual: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const { lang } = useLanguage();
   const { isDark } = useTheme();
+  const { content } = useClinicData();
+  const hasCustomPortrait = Boolean(content.doctorImageUrl);
   return (
     <div
       className={`group relative rounded-3xl overflow-hidden bg-gradient-to-br from-surface-50 via-white to-silver-200/40 dark:from-dark-elevated dark:via-dark-card dark:to-dark-section border border-silver-300/60 dark:border-dark-border shadow-lg ${
@@ -140,15 +145,28 @@ export const DoctorPortraitVisual: React.FC<{ compact?: boolean }> = ({ compact 
       }`}
     >
       <div className="absolute top-4 end-4 px-3 py-1 rounded-full bg-white/95 dark:bg-dark-elevated border border-silver-300 dark:border-dark-border text-[11px] font-semibold text-steel-600 dark:text-dark-muted shadow-xs">
-        {lang === 'ar' ? 'صورة شخصية توضيحية' : 'Illustrative Portrait'}
+        {hasCustomPortrait
+          ? lang === 'ar'
+            ? 'د. محمد باسم'
+            : 'Dr. Mohamed Bassem'
+          : lang === 'ar'
+            ? 'صورة شخصية توضيحية'
+            : 'Illustrative Portrait'}
       </div>
       <div className="flex flex-col items-center text-center pt-4">
-        <div className="w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-b from-surface-50 to-silver-200/60 dark:from-dark-elevated dark:to-dark-bg border-4 border-white dark:border-dark-border shadow-md flex items-end justify-center overflow-hidden">
-          <svg
-            viewBox="0 0 180 180"
-            className="w-full h-full transition-transform duration-500 ease-out group-hover:scale-105"
-            aria-hidden="true"
-          >
+        <div className="w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-b from-surface-50 to-silver-200/60 dark:from-dark-elevated dark:to-dark-bg border-4 border-white dark:border-dark-border shadow-md flex items-center justify-center overflow-hidden">
+          {hasCustomPortrait ? (
+            <img
+              src={content.doctorImageUrl}
+              alt={lang === 'ar' ? 'د. محمد باسم' : 'Dr. Mohamed Bassem'}
+              className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+            />
+          ) : (
+            <svg
+              viewBox="0 0 180 180"
+              className="w-full h-full transition-transform duration-500 ease-out group-hover:scale-105"
+              aria-hidden="true"
+            >
             <circle cx="90" cy="90" r="88" fill={isDark ? '#1B2D40' : '#F5F7FA'} />
             <path
               d="M25 180 C28 138, 55 124, 90 124 C125 124, 152 138, 155 180 Z"
@@ -168,6 +186,7 @@ export const DoctorPortraitVisual: React.FC<{ compact?: boolean }> = ({ compact 
             <path d="M79 90 Q90 98 101 90" stroke="#9a5b42" strokeWidth="2.4" strokeLinecap="round" fill="none" />
             <rect x="112" y="148" width="20" height="12" rx="3" fill="#52677D" />
           </svg>
+          )}
         </div>
         <div className="mt-5">
           <h3 className="text-xl font-bold text-navy-900 dark:text-dark-text">
