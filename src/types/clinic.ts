@@ -88,6 +88,19 @@ export interface AdminNotification {
   isDemo?: boolean;
 }
 
+export interface ContactMessage {
+  id: string;
+  senderName: string;
+  phone: string;
+  email?: string;
+  message: string;
+  read: boolean;
+  replied: boolean;
+  adminReply?: string;
+  repliedAt?: string;
+  createdAt: string;
+}
+
 export type StaffRole = 'admin' | 'doctor' | 'receptionist' | 'content_manager';
 
 export type StaffPermission =

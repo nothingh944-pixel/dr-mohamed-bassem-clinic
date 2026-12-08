@@ -19,6 +19,7 @@ import { useClinicData } from '../context/ClinicDataContext';
 import { SectionHeader } from '../components/SectionHeader';
 import { QuickContactBar } from '../components/QuickContactBar';
 import { LUXURY_EASE, RevealSection } from '../components/MotionPrimitives';
+import { submitContactMessageToSupabase } from '../lib/supabaseSync';
 
 interface ContactFormState {
   name: string;
@@ -38,6 +39,7 @@ export const ContactPage: React.FC = () => {
     message: '',
   });
   const [errors, setErrors] = useState<Partial<ContactFormState>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [socialToast, setSocialToast] = useState<string | null>(null);
@@ -49,12 +51,13 @@ export const ContactPage: React.FC = () => {
         : 'Contact Us | Dr. Mohamed Bassem Clinic';
   }, [lang]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     const nextErrors: Partial<ContactFormState> = {};
 
-    if (!form.name.trim()) {
-      nextErrors.name = lang === 'ar' ? 'يرجى إدخال الاسم.' : 'Please enter your name.';
+    if (!form.name.trim() || form.name.trim().length < 2) {
+      nextErrors.name = lang === 'ar' ? 'يرجى إدخال الاسم الكامل.' : 'Please enter your full name.';
     }
     const cleanPhone = form.phone.replace(/[\s\-()]/g, '');
     if (!cleanPhone || !/^\+?\d{8,15}$/.test(cleanPhone)) {
@@ -81,10 +84,24 @@ export const ContactPage: React.FC = () => {
 
     setErrors({});
     setIsSending(true);
-    setTimeout(() => {
-      setIsSending(false);
-      setSent(true);
-    }, 300);
+    const res = await submitContactMessageToSupabase({
+      senderName: form.name,
+      phone: form.phone,
+      email: form.email,
+      message: form.message,
+    });
+    setIsSending(false);
+
+    if (!res.ok) {
+      setSubmitError(
+        lang === 'ar'
+          ? `تعذر إرسال وحفظ الرسالة حاليًا (${res.error}). يرجى المحاولة مرة أخرى أو التواصل هاتفيًا.`
+          : `Could not save your message (${res.error}). Please try again or contact us by phone.`
+      );
+      return;
+    }
+
+    setSent(true);
   };
 
   const handleSocialClick = (platform: string) => {
@@ -258,13 +275,13 @@ export const ContactPage: React.FC = () => {
                       <div>
                         <h3 className="font-extrabold text-navy-900 dark:text-dark-text text-lg">
                           {lang === 'ar'
-                            ? 'تم استلام رسالتك التجريبية بنجاح!'
-                            : 'Demo Message Received!'}
+                            ? 'تم استلام وحفظ رسالتك بنجاح!'
+                            : 'Your Message Has Been Sent & Saved!'}
                         </h3>
                         <p className="mt-1 text-sm text-steel-600 dark:text-dark-muted">
                           {lang === 'ar'
-                            ? 'شكرًا لتواصلك. هذه رسالة نجاح تجريبية، ولم يتم إرسال البيانات إلى خادم خارجي.'
-                            : 'Thank you for reaching out. This is a frontend demo confirmation; no data was sent to an external server.'}
+                            ? 'شكرًا لتواصلك مع عيادة د. محمد باسم. تم تسجيل رسالتك في النظام وسيقوم فريق العيادة بالرد عليك في أقرب وقت.'
+                            : 'Thank you for contacting Dr. Mohamed Bassem Clinic. Your message is saved and our team will respond shortly.'}
                         </p>
                       </div>
                     </div>
@@ -289,6 +306,16 @@ export const ContactPage: React.FC = () => {
                     noValidate
                     className="space-y-5"
                   >
+                    {submitError && (
+                      <div
+                        role="alert"
+                        className="rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-3.5 flex items-center gap-2.5 text-rose-800 dark:text-rose-200 text-sm font-semibold"
+                      >
+                        <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+                        <span>{submitError}</span>
+                      </div>
+                    )}
+
                     {Object.keys(errors).length > 0 && (
                       <div
                         role="alert"

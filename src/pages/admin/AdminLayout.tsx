@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   Settings,
   Shield,
   Users,
@@ -50,6 +51,12 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     to: '/admin/notifications',
     icon: Bell,
     label: { ar: 'الإشعارات', en: 'Notifications' },
+    permission: 'manage_bookings',
+  },
+  {
+    to: '/admin/messages',
+    icon: MessageSquare,
+    label: { ar: 'رسائل التواصل', en: 'Contact Messages' },
     permission: 'manage_bookings',
   },
   {
@@ -114,6 +121,7 @@ export const AdminLayout: React.FC = () => {
   const {
     adminNotifications,
     adminSoundEnabled,
+    contactMessages,
     services,
     markAdminNotificationRead,
     markAllAdminNotificationsRead,
@@ -141,6 +149,7 @@ export const AdminLayout: React.FC = () => {
 
   const permittedItems = ADMIN_NAV_ITEMS.filter((item) => hasPermission(item.permission));
   const unreadCount = adminNotifications.filter((n) => !n.read).length;
+  const unreadMessagesCount = contactMessages.filter((m) => !m.read).length;
 
   const getServiceTitle = (slug: string) => {
     const s = services.find((x) => x.slug === slug);
@@ -195,6 +204,7 @@ export const AdminLayout: React.FC = () => {
           {permittedItems.map((item) => {
             const Icon = item.icon;
             const isNotif = item.to === '/admin/notifications';
+            const isMsg = item.to === '/admin/messages';
             return (
               <NavLink
                 key={item.to}
@@ -216,6 +226,11 @@ export const AdminLayout: React.FC = () => {
                 {isNotif && unreadCount > 0 && (
                   <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">
                     {unreadCount}
+                  </span>
+                )}
+                {isMsg && unreadMessagesCount > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">
+                    {unreadMessagesCount}
                   </span>
                 )}
               </NavLink>
@@ -280,6 +295,23 @@ export const AdminLayout: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Admin Contact Messages Icon + Unread Badge */}
+            {hasPermission('manage_bookings') && (
+              <Link
+                to="/admin/messages"
+                aria-label={lang === 'ar' ? 'رسائل التواصل' : 'Contact messages'}
+                title={lang === 'ar' ? 'رسائل التواصل' : 'Contact messages'}
+                className="relative p-2 rounded-xl border border-silver-300 dark:border-dark-border bg-white dark:bg-dark-elevated text-navy-900 dark:text-dark-text hover:bg-surface-50 dark:hover:bg-dark-card transition-colors"
+              >
+                <MessageSquare className="w-4 h-4" />
+                {unreadMessagesCount > 0 && (
+                  <span className="absolute -top-1.5 -end-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-dark-card">
+                    {unreadMessagesCount}
+                  </span>
+                )}
+              </Link>
+            )}
+
             {/* Admin Notification Bell + Dropdown */}
             {hasPermission('manage_bookings') && (
               <div className="relative" ref={bellRef}>

@@ -1,5 +1,12 @@
 import { supabase, isSupabaseConfigured } from './supabase';
-import { Appointment, ManagedService, PatientRecord, WorkSchedule, EditableSiteContent } from '../types/clinic';
+import {
+  Appointment,
+  ContactMessage,
+  EditableSiteContent,
+  ManagedService,
+  PatientRecord,
+  WorkSchedule,
+} from '../types/clinic';
 import { GalleryItem } from '../data/gallery';
 
 export async function fetchSupabaseClinicData(): Promise<{
@@ -214,4 +221,115 @@ export async function syncConfigToSupabase(schedule: WorkSchedule, content: Edit
     schedule,
     content,
   });
+}
+
+function mapContactRow(r: Record<string, unknown>): ContactMessage {
+  return {
+    id: String(r.id),
+    senderName: String(r.sender_name ?? ''),
+    phone: String(r.phone ?? ''),
+    email: r.email ? String(r.email) : undefined,
+    message: String(r.message ?? ''),
+    read: Boolean(r.read),
+    replied: Boolean(r.replied),
+    adminReply: r.admin_reply ? String(r.admin_reply) : undefined,
+    repliedAt: r.replied_at ? String(r.replied_at) : undefined,
+    createdAt: String(r.created_at ?? new Date().toISOString()),
+  };
+}
+
+export async function submitContactMessageToSupabase(payload: {
+  senderName: string;
+  phone: string;
+  email?: string;
+  message: string;
+}): Promise<{ ok: true; data: ContactMessage } | { ok: false; error: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, error: 'SUPABASE_NOT_CONFIGURED' };
+  }
+  const { data, error } = await supabase
+    .from('contact_messages')
+    .insert({
+      sender_name: payload.senderName.trim(),
+      phone: payload.phone.trim(),
+      email: payload.email?.trim() || null,
+      message: payload.message.trim(),
+    })
+    .select()
+    .single();
+
+  if (error || !data) {
+    return {
+      ok: false,
+      error: error?.message || 'DATABASE_INSERT_FAILED',
+    };
+  }
+  return { ok: true, data: mapContactRow(data as Record<string, unknown>) };
+}
+
+export async function fetchContactMessagesFromSupabase(): Promise<{
+  ok: boolean;
+  data: ContactMessage[];
+  error?: string;
+}> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, data: [], error: 'SUPABASE_NOT_CONFIGURED' };
+  }
+  const { data, error } = await supabase
+    .from('contact_messages')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    return { ok: false, data: [], error: error.message };
+  }
+  return {
+    ok: true,
+    data: (data ?? []).map((r) => mapContactRow(r as Record<string, unknown>)),
+  };
+}
+
+export async function markContactMessageReadInSupabase(
+  id: string,
+  read = true
+): Promise<{ ok: boolean; error?: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, error: 'SUPABASE_NOT_CONFIGURED' };
+  }
+  const { error } = await supabase
+    .from('contact_messages')
+    .update({ read })
+    .eq('id', id);
+
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+export async function replyContactMessageInSupabase(
+  id: string,
+  adminReply: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, error: 'SUPABASE_NOT_CONFIGURED' };
+  }
+  const { error } = await supabase
+    .from('contact_messages')
+    .update({
+      admin_reply: adminReply.trim(),
+      replied: true,
+      replied_at: new Date().toISOString(),
+      read: true,
+    })
+    .eq('id', id);
+
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+export async function deleteContactMessageInSupabase(
+  id: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, error: 'SUPABASE_NOT_CONFIGURED' };
+  }
+  const { error } = await supabase.from('contact_messages').delete().eq('id', id);
+  return error ? { ok: false, error: error.message } : { ok: true };
 }

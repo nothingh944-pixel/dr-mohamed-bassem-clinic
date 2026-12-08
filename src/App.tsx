@@ -26,6 +26,7 @@ import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminLayout } from './pages/admin/AdminLayout';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminNotificationsPage } from './pages/admin/AdminNotificationsPage';
+import { AdminMessagesPage } from './pages/admin/AdminMessagesPage';
 import { AdminBookingsPage } from './pages/admin/AdminBookingsPage';
 import { AdminPatientsPage } from './pages/admin/AdminPatientsPage';
 import { AdminServicesPage } from './pages/admin/AdminServicesPage';
@@ -73,6 +74,14 @@ const AnimatedRoutes: React.FC = () => {
             element={
               <PermissionGuard permission="manage_bookings">
                 <AdminNotificationsPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="messages"
+            element={
+              <PermissionGuard permission="manage_bookings">
+                <AdminMessagesPage />
               </PermissionGuard>
             }
           />

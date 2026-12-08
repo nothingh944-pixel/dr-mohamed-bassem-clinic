@@ -6,9 +6,13 @@ import { DOCTOR_PROFILE, GENERAL_FAQS, SAMPLE_TESTIMONIALS } from '../data/homeD
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { playNotificationChime } from '../lib/notificationSound';
 import {
+  deleteContactMessageInSupabase,
   deleteGalleryItemFromSupabase,
   deleteServiceFromSupabase,
+  fetchContactMessagesFromSupabase,
   fetchSupabaseClinicData,
+  markContactMessageReadInSupabase,
+  replyContactMessageInSupabase,
   syncAppointmentToSupabase,
   syncConfigToSupabase,
   syncGalleryItemToSupabase,
@@ -20,6 +24,7 @@ import {
   AdminNotification,
   Appointment,
   AppointmentStatus,
+  ContactMessage,
   EditableSiteContent,
   ManagedService,
   PatientNotification,
@@ -355,6 +360,13 @@ interface ClinicDataContextValue extends PersistedClinicState {
     user: Omit<StaffUser, 'id'>,
     actor?: { name: string; role: StaffRole }
   ) => void;
+  contactMessages: ContactMessage[];
+  contactMessagesLoading: boolean;
+  contactMessagesError: string | null;
+  refreshContactMessages: () => Promise<void>;
+  markContactMessageRead: (id: string, read?: boolean) => Promise<void>;
+  replyContactMessage: (id: string, reply: string) => Promise<{ ok: boolean; error?: string }>;
+  deleteContactMessage: (id: string) => Promise<{ ok: boolean; error?: string }>;
   resetDemoData: () => void;
 }
 
@@ -362,6 +374,9 @@ const ClinicDataContext = createContext<ClinicDataContextValue | undefined>(unde
 
 export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<PersistedClinicState>(loadInitialState);
+  const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
+  const [contactMessagesLoading, setContactMessagesLoading] = useState(false);
+  const [contactMessagesError, setContactMessagesError] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -795,6 +810,114 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     };
   }, []);
 
+  const refreshContactMessages = async () => {
+    if (!isSupabaseConfigured) {
+      setContactMessages([]);
+      setContactMessagesError('SUPABASE_NOT_CONFIGURED');
+      return;
+    }
+    setContactMessagesLoading(true);
+    const res = await fetchContactMessagesFromSupabase();
+    setContactMessagesLoading(false);
+    if (res.ok) {
+      setContactMessages(res.data);
+      setContactMessagesError(null);
+    } else {
+      setContactMessagesError(res.error ?? 'FETCH_ERROR');
+    }
+  };
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    void refreshContactMessages();
+
+    const msgChannel = supabase
+      .channel('admin-contact-messages-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'contact_messages' },
+        (payload) => {
+          if (payload.eventType === 'INSERT') {
+            const r = payload.new as Record<string, unknown>;
+            const incoming: ContactMessage = {
+              id: String(r.id),
+              senderName: String(r.sender_name ?? ''),
+              phone: String(r.phone ?? ''),
+              email: r.email ? String(r.email) : undefined,
+              message: String(r.message ?? ''),
+              read: Boolean(r.read),
+              replied: Boolean(r.replied),
+              adminReply: r.admin_reply ? String(r.admin_reply) : undefined,
+              repliedAt: r.replied_at ? String(r.replied_at) : undefined,
+              createdAt: String(r.created_at ?? new Date().toISOString()),
+            };
+            setContactMessages((prev) => {
+              if (prev.some((m) => m.id === incoming.id)) return prev;
+              if (state.adminSoundEnabled) {
+                playNotificationChime();
+              }
+              return [incoming, ...prev];
+            });
+          } else if (payload.eventType === 'UPDATE') {
+            const r = payload.new as Record<string, unknown>;
+            const id = String(r.id);
+            setContactMessages((prev) =>
+              prev.map((m) =>
+                m.id === id
+                  ? {
+                      ...m,
+                      read: Boolean(r.read),
+                      replied: Boolean(r.replied),
+                      adminReply: r.admin_reply ? String(r.admin_reply) : undefined,
+                      repliedAt: r.replied_at ? String(r.replied_at) : undefined,
+                    }
+                  : m
+              )
+            );
+          } else if (payload.eventType === 'DELETE') {
+            const oldRow = payload.old as Record<string, unknown>;
+            const id = String(oldRow.id ?? '');
+            setContactMessages((prev) => prev.filter((m) => m.id !== id));
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      void supabase?.removeChannel(msgChannel);
+    };
+  }, []);
+
+  const markContactMessageRead = async (id: string, read = true) => {
+    const res = await markContactMessageReadInSupabase(id, read);
+    if (res.ok) {
+      setContactMessages((prev) => prev.map((m) => (m.id === id ? { ...m, read } : m)));
+    }
+  };
+
+  const replyContactMessage = async (id: string, reply: string) => {
+    const res = await replyContactMessageInSupabase(id, reply);
+    if (res.ok) {
+      const now = new Date().toISOString();
+      setContactMessages((prev) =>
+        prev.map((m) =>
+          m.id === id
+            ? { ...m, adminReply: reply.trim(), replied: true, repliedAt: now, read: true }
+            : m
+        )
+      );
+    }
+    return res;
+  };
+
+  const deleteContactMessage = async (id: string) => {
+    const res = await deleteContactMessageInSupabase(id);
+    if (res.ok) {
+      setContactMessages((prev) => prev.filter((m) => m.id !== id));
+    }
+    return res;
+  };
+
   const toggleStaffActive = (id: string, actor?: { name: string; role: StaffRole }) => {
     setState((prev) => ({
       ...prev,
@@ -890,6 +1013,13 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         updateStaffRole,
         updateStaffEmail,
         addStaffUser,
+        contactMessages,
+        contactMessagesLoading,
+        contactMessagesError,
+        refreshContactMessages,
+        markContactMessageRead,
+        replyContactMessage,
+        deleteContactMessage,
         resetDemoData,
       }}
     >
