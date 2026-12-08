@@ -1,6 +1,6 @@
 ﻿import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, Info, LogIn, UserPlus } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, LogIn, UserPlus } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { SectionHeader } from '../components/SectionHeader';
@@ -8,20 +8,22 @@ import { RevealSection } from '../components/MotionPrimitives';
 
 export const PatientAuthPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => {
   const { lang } = useLanguage();
-  const { patientUser, loginPatient, registerPatient } = useAuth();
+  const { patientUser, authLoading, loginPatient, registerPatient } = useAuth();
   const navigate = useNavigate();
 
-  const [identifier, setIdentifier] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    if (patientUser) {
+    if (!authLoading && patientUser) {
       navigate('/portal', { replace: true });
     }
-  }, [patientUser, navigate]);
+  }, [patientUser, authLoading, navigate]);
 
   useEffect(() => {
     document.title =
@@ -34,48 +36,78 @@ export const PatientAuthPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode
           : 'Create Patient Account | Dr. Mohamed Bassem';
   }, [mode, lang]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!identifier.trim()) {
+    setError(null);
+    setNotice(null);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError(lang === 'ar' ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email.');
+      return;
+    }
+    if (password.length < 6) {
       setError(
         lang === 'ar'
-          ? 'يرجى إدخال البريد الإلكتروني أو رقم الهاتف.'
-          : 'Please enter your email or phone.'
+          ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.'
+          : 'Password must be at least 6 characters.'
       );
       return;
     }
-    const res = loginPatient(identifier);
+    setSubmitting(true);
+    const res = await loginPatient(email, password);
+    setSubmitting(false);
     if (!res.ok) {
       setError(
         lang === 'ar'
-          ? 'لم يتم العثور على هذا الحساب التجريبي. يمكنك استخدام زر "دخول سريع بحساب تجريبي" أو إنشاء حساب جديد.'
-          : 'Demo account not found. Use Quick Demo Login or create a new account.'
+          ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
+          : 'Invalid email or password.'
       );
       return;
     }
     navigate('/portal');
   };
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
+    setNotice(null);
     const cleanPhone = phone.replace(/[\s\-()]/g, '');
     if (!name.trim() || name.trim().length < 2) {
       setError(lang === 'ar' ? 'يرجى إدخال الاسم الكامل.' : 'Please enter your full name.');
       return;
     }
     if (!/^\+?\d{8,15}$/.test(cleanPhone)) {
-      setError(
-        lang === 'ar' ? 'يرجى إدخال رقم هاتف صحيح.' : 'Please enter a valid phone number.'
-      );
+      setError(lang === 'ar' ? 'يرجى إدخال رقم هاتف صحيح.' : 'Please enter a valid phone number.');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError(lang === 'ar' ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email.');
+      return;
+    }
+    if (password.length < 6) {
       setError(
-        lang === 'ar' ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email.'
+        lang === 'ar'
+          ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.'
+          : 'Password must be at least 6 characters.'
       );
       return;
     }
-    registerPatient({ name, phone, email });
+
+    setSubmitting(true);
+    const res = await registerPatient({ name, phone, email, password });
+    setSubmitting(false);
+
+    if (!res.ok) {
+      setError(res.error || (lang === 'ar' ? 'تعذر إنشاء الحساب.' : 'Could not create account.'));
+      return;
+    }
+    if (res.needsEmailConfirm) {
+      setNotice(
+        lang === 'ar'
+          ? 'تم إنشاء حسابك! يرجى تأكيد بريدك الإلكتروني عبر الرابط المرسل ثم تسجيل الدخول.'
+          : 'Account created! Please confirm your email via the link sent, then sign in.'
+      );
+      return;
+    }
     navigate('/portal');
   };
 
@@ -96,16 +128,10 @@ export const PatientAuthPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode
           }
         />
 
-        <RevealSection className="mt-6 rounded-2xl bg-white dark:bg-dark-card border border-silver-300 dark:border-dark-border p-4 flex items-start gap-2.5 text-xs sm:text-sm text-steel-600 dark:text-dark-muted">
-          <Info className="w-4 h-4 text-navy-900 dark:text-dark-primary shrink-0 mt-0.5" />
-          <span>
-            {lang === 'ar'
-              ? 'حساب تجريبي للواجهة الأمامية: لا يتم حفظ كلمات مرور حقيقية، والبيانات مخزنة محليًا بالمتصفح فقط.'
-              : 'Frontend demo auth: no real passwords are stored; session data is local to your browser.'}
-          </span>
-        </RevealSection>
-
-        <RevealSection delay={0.05} className="mt-6 luxury-card rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-6 sm:p-8 shadow-sm">
+        <RevealSection
+          delay={0.05}
+          className="mt-6 luxury-card rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-6 sm:p-8 shadow-sm"
+        >
           {error && (
             <div className="mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-3 flex items-center gap-2 text-xs text-rose-700 dark:text-rose-200 font-semibold">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -113,41 +139,50 @@ export const PatientAuthPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode
             </div>
           )}
 
+          {notice && (
+            <div className="mb-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3 flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-200 font-semibold">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{notice}</span>
+            </div>
+          )}
+
           {mode === 'login' ? (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label className="block text-sm font-bold text-navy-900 dark:text-dark-text mb-1.5">
-                  {lang === 'ar' ? 'البريد الإلكتروني أو رقم الهاتف' : 'Email or Phone'}
+                  {lang === 'ar' ? 'البريد الإلكتروني' : 'Email Address'}
                 </label>
                 <input
-                  type="text"
+                  type="email"
                   dir="ltr"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="patient@clinic.demo"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  className="w-full px-4 py-3 rounded-xl border border-silver-300 dark:border-dark-border bg-white dark:bg-dark-elevated text-navy-900 dark:text-dark-text text-sm focus:outline-none focus:border-navy-900 dark:focus:border-dark-primary"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-bold text-navy-900 dark:text-dark-text mb-1.5">
+                  {lang === 'ar' ? 'كلمة المرور' : 'Password'}
+                </label>
+                <input
+                  type="password"
+                  dir="ltr"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
                   className="w-full px-4 py-3 rounded-xl border border-silver-300 dark:border-dark-border bg-white dark:bg-dark-elevated text-navy-900 dark:text-dark-text text-sm focus:outline-none focus:border-navy-900 dark:focus:border-dark-primary"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
+                disabled={submitting}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer disabled:opacity-70"
               >
-                <LogIn className="w-4 h-4" />
+                {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
                 <span>{lang === 'ar' ? 'تسجيل الدخول' : 'Sign In'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  loginPatient('patient@clinic.demo');
-                  navigate('/portal');
-                }}
-                className="w-full px-5 py-2.5 rounded-xl border border-silver-300 dark:border-dark-border bg-surface-50 dark:bg-dark-elevated text-navy-900 dark:text-dark-text font-bold text-xs hover:bg-silver-200/40 transition-colors cursor-pointer"
-              >
-                {lang === 'ar'
-                  ? 'دخول سريع بحساب المريض التجريبي (patient@clinic.demo)'
-                  : 'Quick Demo Patient Login (patient@clinic.demo)'}
               </button>
 
               <p className="text-center text-xs text-steel-600 dark:text-dark-muted pt-2">
@@ -196,12 +231,26 @@ export const PatientAuthPage: React.FC<{ mode: 'login' | 'register' }> = ({ mode
                   className="w-full px-4 py-3 rounded-xl border border-silver-300 dark:border-dark-border bg-white dark:bg-dark-elevated text-navy-900 dark:text-dark-text text-sm"
                 />
               </div>
+              <div>
+                <label className="block text-sm font-bold text-navy-900 dark:text-dark-text mb-1.5">
+                  {lang === 'ar' ? 'كلمة المرور' : 'Password'}
+                </label>
+                <input
+                  type="password"
+                  dir="ltr"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-4 py-3 rounded-xl border border-silver-300 dark:border-dark-border bg-white dark:bg-dark-elevated text-navy-900 dark:text-dark-text text-sm"
+                />
+              </div>
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
+                disabled={submitting}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer disabled:opacity-70"
               >
-                <UserPlus className="w-4 h-4" />
-                <span>{lang === 'ar' ? 'إنشاء الحساب التجريبي' : 'Create Demo Account'}</span>
+                {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
+                <span>{lang === 'ar' ? 'إنشاء الحساب' : 'Create Account'}</span>
               </button>
               <p className="text-center text-xs text-steel-600 dark:text-dark-muted pt-2">
                 {lang === 'ar' ? 'لديك حساب بالفعل؟ ' : 'Already have an account? '}

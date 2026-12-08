@@ -117,7 +117,7 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
 
 export const AdminLayout: React.FC = () => {
   const { lang, toggleLang, t } = useLanguage();
-  const { adminUser, logoutAdmin, hasPermission } = useAuth();
+  const { adminUser, authLoading, logoutAdmin, hasPermission } = useAuth();
   const {
     adminNotifications,
     adminSoundEnabled,
@@ -142,6 +142,14 @@ export const AdminLayout: React.FC = () => {
     document.addEventListener('mousedown', onDocClick);
     return () => document.removeEventListener('mousedown', onDocClick);
   }, []);
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-surface-50 dark:bg-dark-bg flex items-center justify-center text-sm font-bold text-navy-900 dark:text-dark-text">
+        {lang === 'ar' ? 'جاري التحقق من الجلسة...' : 'Verifying session...'}
+      </div>
+    );
+  }
 
   if (!adminUser) {
     return <Navigate to="/admin/login" replace />;
@@ -290,7 +298,7 @@ export const AdminLayout: React.FC = () => {
               <Menu className="w-5 h-5" />
             </button>
             <span className="text-xs sm:text-sm font-bold text-navy-900 dark:text-dark-text">
-              {lang === 'ar' ? 'لوحة التحكم الإدارية (بيانات تجريبية)' : 'Admin Dashboard (Demo)'}
+              {lang === 'ar' ? 'لوحة التحكم الإدارية' : 'Clinic Admin Dashboard'}
             </span>
           </div>
 

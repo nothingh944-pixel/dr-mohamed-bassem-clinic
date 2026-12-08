@@ -6,13 +6,18 @@ import { DOCTOR_PROFILE, GENERAL_FAQS, SAMPLE_TESTIMONIALS } from '../data/homeD
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { playNotificationChime } from '../lib/notificationSound';
 import {
+  deleteAdminNotificationFromSupabase,
   deleteContactMessageInSupabase,
   deleteGalleryItemFromSupabase,
   deleteServiceFromSupabase,
   fetchContactMessagesFromSupabase,
   fetchSupabaseClinicData,
+  markAdminNotificationReadInSupabase,
+  markAllAdminNotificationsReadInSupabase,
   markContactMessageReadInSupabase,
   replyContactMessageInSupabase,
+  syncActivityLogToSupabase,
+  syncAdminNotificationToSupabase,
   syncAppointmentToSupabase,
   syncConfigToSupabase,
   syncGalleryItemToSupabase,
@@ -455,16 +460,15 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     action: BilingualText
   ): ActivityLogEntry[] => {
     if (!actor) return prevLog;
-    return [
-      {
-        id: `act-${Date.now()}`,
-        actorName: actor.name,
-        actorRole: actor.role,
-        action,
-        timestamp: new Date().toISOString(),
-      },
-      ...prevLog.slice(0, 49),
-    ];
+    const entry: ActivityLogEntry = {
+      id: `act-${Date.now()}`,
+      actorName: actor.name,
+      actorRole: actor.role,
+      action,
+      timestamp: new Date().toISOString(),
+    };
+    void syncActivityLogToSupabase(entry);
+    return [entry, ...prevLog.slice(0, 49)];
   };
 
   const getAvailableSlots = (dateISO: string, ignoreAppointmentId?: string): string[] => {
@@ -554,6 +558,7 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }),
     }));
     void syncAppointmentToSupabase(created);
+    void syncAdminNotificationToSupabase(adminNotif);
     return { ok: true, appointment: created };
   };
 
@@ -760,6 +765,7 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         n.id === id ? { ...n, read: true } : n
       ),
     }));
+    void markAdminNotificationReadInSupabase(id, true);
   };
 
   const markAllAdminNotificationsRead = () => {
@@ -767,6 +773,7 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       ...prev,
       adminNotifications: prev.adminNotifications.map((n) => ({ ...n, read: true })),
     }));
+    void markAllAdminNotificationsReadInSupabase();
   };
 
   const deleteAdminNotification = (id: string) => {
@@ -774,6 +781,7 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       ...prev,
       adminNotifications: prev.adminNotifications.filter((n) => n.id !== id),
     }));
+    void deleteAdminNotificationFromSupabase(id);
   };
 
   const toggleAdminSound = () => {

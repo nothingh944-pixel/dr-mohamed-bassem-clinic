@@ -2,23 +2,18 @@
 import { AlertCircle, CheckCircle2, Database, RotateCcw, Shield } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { isSupabaseConfigured } from '../../lib/supabase';
-import {
-  setDemoAdminPassword,
-  useAuth,
-  verifyDemoAdminPassword,
-} from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 import { useClinicData } from '../../context/ClinicDataContext';
 
 export const AdminSettingsPage: React.FC = () => {
   const { lang, t } = useLanguage();
-  const { adminUser, updateAdminAccountEmail } = useAuth();
+  const { adminUser, updateAdminAccountEmail, updateAdminPassword } = useAuth();
   const { activityLog, updateStaffEmail, resetDemoData } = useClinicData();
 
-  const [emailInput, setEmailInput] = useState(adminUser?.email ?? 'admin@clinic.demo');
+  const [emailInput, setEmailInput] = useState(adminUser?.email ?? 'admin@drbassemclinic.com');
   const [emailSaved, setEmailSaved] = useState(false);
   const [emailError, setEmailError] = useState<string | null>(null);
 
-  const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [pwSaved, setPwSaved] = useState(false);
   const [pwError, setPwError] = useState<string | null>(null);
@@ -32,7 +27,7 @@ export const AdminSettingsPage: React.FC = () => {
     document.title = lang === 'ar' ? 'الإعدادات | الإدارة' : 'Settings | Admin';
   }, [lang]);
 
-  const handleSaveEmail = (e: React.FormEvent) => {
+  const handleSaveEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = emailInput.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
@@ -43,23 +38,19 @@ export const AdminSettingsPage: React.FC = () => {
     }
     setEmailError(null);
     if (adminUser) {
+      const res = await updateAdminAccountEmail(clean);
+      if (!res.ok) {
+        setEmailError(res.error ?? 'Error updating email');
+        return;
+      }
       updateStaffEmail(adminUser.id, clean, actor);
-      updateAdminAccountEmail(clean);
     }
     setEmailSaved(true);
     setTimeout(() => setEmailSaved(false), 3500);
   };
 
-  const handleSavePassword = (e: React.FormEvent) => {
+  const handleSavePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!verifyDemoAdminPassword(currentPw)) {
-      setPwError(
-        lang === 'ar'
-          ? 'كلمة المرور الحالية غير صحيحة (الافتراضية: Admin@1234).'
-          : 'Current password is incorrect (default: Admin@1234).'
-      );
-      return;
-    }
     if (newPw.length < 6) {
       setPwError(
         lang === 'ar'
@@ -69,8 +60,11 @@ export const AdminSettingsPage: React.FC = () => {
       return;
     }
     setPwError(null);
-    setDemoAdminPassword(newPw);
-    setCurrentPw('');
+    const res = await updateAdminPassword(newPw);
+    if (!res.ok) {
+      setPwError(res.error ?? 'Error updating password');
+      return;
+    }
     setNewPw('');
     setPwSaved(true);
     setTimeout(() => setPwSaved(false), 3500);
@@ -161,7 +155,7 @@ export const AdminSettingsPage: React.FC = () => {
           className="rounded-3xl bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border p-6 space-y-4"
         >
           <h2 className="text-base font-extrabold text-navy-900 dark:text-dark-text">
-            {lang === 'ar' ? 'تغيير كلمة مرور الأدمن (وضع تجريبي)' : 'Change Admin Password (Demo)'}
+            {lang === 'ar' ? 'تغيير كلمة مرور الأدمن' : 'Change Admin Password'}
           </h2>
           {pwError && (
             <div className="rounded-xl bg-rose-50 dark:bg-rose-950/40 p-2.5 text-xs font-bold text-rose-700 dark:text-rose-200 flex items-center gap-1.5">
@@ -174,19 +168,11 @@ export const AdminSettingsPage: React.FC = () => {
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>
                 {lang === 'ar'
-                  ? 'تم تحديث كلمة المرور التجريبية بنجاح.'
-                  : 'Demo password updated successfully.'}
+                  ? 'تم تحديث كلمة المرور بنجاح.'
+                  : 'Password updated successfully.'}
               </span>
             </div>
           )}
-          <input
-            type="password"
-            dir="ltr"
-            value={currentPw}
-            onChange={(e) => setCurrentPw(e.target.value)}
-            placeholder={lang === 'ar' ? 'كلمة المرور الحالية (Admin@1234)' : 'Current Password'}
-            className="w-full px-3 py-2.5 rounded-xl border border-silver-300 dark:border-dark-border bg-white dark:bg-dark-elevated text-sm text-navy-900 dark:text-dark-text"
-          />
           <input
             type="password"
             dir="ltr"

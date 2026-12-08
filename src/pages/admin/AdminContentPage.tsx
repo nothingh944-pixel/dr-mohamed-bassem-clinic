@@ -13,6 +13,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useClinicData } from '../../context/ClinicDataContext';
 import { compressImageToDataUrl } from '../../lib/imageUtils';
+import { uploadClinicImageToSupabase } from '../../lib/supabaseSync';
 import heroClinicImg from '../../assets/hero-clinic.jpg';
 import clinicLogoImg from '../../assets/clinic-logo.png';
 
@@ -73,13 +74,15 @@ export const AdminContentPage: React.FC = () => {
   const handleBrandFileUpload = async (field: BrandImageField, file?: File | null) => {
     if (!file) return;
     try {
-      const dataUrl = await compressImageToDataUrl(file, field === 'logoUrl' ? 480 : 900);
-      updateContent({ [field]: dataUrl }, actor);
+      const uploadedUrl = await uploadClinicImageToSupabase(file, 'brand');
+      const finalUrl =
+        uploadedUrl ?? (await compressImageToDataUrl(file, field === 'logoUrl' ? 480 : 900));
+      updateContent({ [field]: finalUrl }, actor);
       setUrlInputs((prev) => ({ ...prev, [field]: '' }));
       showNotice(
         lang === 'ar'
-          ? 'تم تحديث الصورة بنجاح وتطبيقها على الموقع والرئيسية.'
-          : 'Image updated and applied across the site.'
+          ? 'تم رفع الصورة وتحديثها على الموقع والرئيسية.'
+          : 'Image uploaded and applied across the site.'
       );
     } catch {
       // ignore invalid file
@@ -110,8 +113,9 @@ export const AdminContentPage: React.FC = () => {
   const handleQuickAddGalleryFile = async (file?: File | null) => {
     if (!file) return;
     try {
-      const dataUrl = await compressImageToDataUrl(file, 900);
-      setNewImgUrl(dataUrl);
+      const uploadedUrl = await uploadClinicImageToSupabase(file, 'gallery');
+      const finalUrl = uploadedUrl ?? (await compressImageToDataUrl(file, 900));
+      setNewImgUrl(finalUrl);
     } catch {
       // ignore
     }

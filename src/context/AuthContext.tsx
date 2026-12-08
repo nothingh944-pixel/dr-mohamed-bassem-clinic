@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { PatientAccount, StaffPermission, StaffRole, StaffUser } from '../types/clinic';
 
 export const ROLE_PERMISSIONS: Record<StaffRole, StaffPermission[]> = {
@@ -38,225 +39,226 @@ export const ROLE_PERMISSIONS: Record<StaffRole, StaffPermission[]> = {
 export const DEMO_STAFF_ACCOUNTS: StaffUser[] = [
   {
     id: 'staff-admin',
-    name: { ar: 'Super Admin (تجريبي)', en: 'Super Admin (Demo)' },
-    email: 'admin@clinic.demo',
+    name: { ar: 'د. محمد باسم — مدير النظام', en: 'Dr. Mohamed Bassem — Super Admin' },
+    email: 'admin@drbassemclinic.com',
     role: 'admin',
-    active: true,
-  },
-  {
-    id: 'staff-doctor',
-    name: { ar: 'د. محمد باسم — Doctor (تجريبي)', en: 'Dr. Mohamed Bassem — Doctor (Demo)' },
-    email: 'doctor@clinic.demo',
-    role: 'doctor',
-    active: true,
-  },
-  {
-    id: 'staff-reception',
-    name: { ar: 'موظف الاستقبال — Receptionist (تجريبي)', en: 'Receptionist (Demo)' },
-    email: 'reception@clinic.demo',
-    role: 'receptionist',
-    active: true,
-  },
-  {
-    id: 'staff-content',
-    name: { ar: 'مدير المحتوى — Content Manager (تجريبي)', en: 'Content Manager (Demo)' },
-    email: 'content@clinic.demo',
-    role: 'content_manager',
     active: true,
   },
 ];
 
-const PATIENT_KEY = 'dr_bassem_patient_session';
-const PATIENT_REGISTRY_KEY = 'dr_bassem_patient_registry';
-const ADMIN_KEY = 'dr_bassem_admin_session';
-const ADMIN_DEMO_PASS_KEY = 'dr_bassem_admin_demo_pass_hash';
-export const DEFAULT_DEMO_ADMIN_PASSWORD = 'Admin@1234';
-
-function simpleDemoHash(value: string): string {
-  // Lightweight non-plaintext encoding for frontend demo only (Backend must use bcrypt/argon2)
-  return btoa(unescape(encodeURIComponent(`demo_salt_${value}`)));
-}
-
-export function verifyDemoAdminPassword(input: string): boolean {
-  try {
-    const savedHash = localStorage.getItem(ADMIN_DEMO_PASS_KEY);
-    if (savedHash) {
-      return simpleDemoHash(input) === savedHash;
-    }
-  } catch {
-    // ignore
-  }
-  return input === DEFAULT_DEMO_ADMIN_PASSWORD || input === '123456';
-}
-
-export function setDemoAdminPassword(newPassword: string): void {
-  try {
-    localStorage.setItem(ADMIN_DEMO_PASS_KEY, simpleDemoHash(newPassword));
-  } catch {
-    // ignore
-  }
-}
-
-const DEFAULT_DEMO_PATIENT: PatientAccount = {
-  id: 'pat-demo-1',
-  name: 'أحمد محمود (حساب تجريبي)',
-  phone: '+201001234567',
-  email: 'patient@clinic.demo',
-  dateOfBirth: '1994-05-14',
-  createdAt: '2026-12-01',
-};
-
-function loadAdminSession(): StaffUser | null {
-  try {
-    const rawSession = sessionStorage.getItem(ADMIN_KEY);
-    if (rawSession) return JSON.parse(rawSession) as StaffUser;
-    const rawLocal = localStorage.getItem(ADMIN_KEY);
-    if (rawLocal) return JSON.parse(rawLocal) as StaffUser;
-  } catch {
-    // ignore
-  }
-  return null;
-}
-
-function persistAdminSession(staff: StaffUser, rememberMe: boolean) {
-  try {
-    localStorage.removeItem(ADMIN_KEY);
-    sessionStorage.removeItem(ADMIN_KEY);
-    if (rememberMe) {
-      localStorage.setItem(ADMIN_KEY, JSON.stringify(staff));
-    } else {
-      sessionStorage.setItem(ADMIN_KEY, JSON.stringify(staff));
-    }
-  } catch {
-    // ignore
-  }
-}
+const STAFF_ROLES: StaffRole[] = ['admin', 'doctor', 'receptionist', 'content_manager'];
 
 interface AuthContextValue {
   patientUser: PatientAccount | null;
   adminUser: StaffUser | null;
-  loginPatient: (emailOrPhone: string) => { ok: boolean; error?: string };
-  registerPatient: (data: { name: string; phone: string; email: string }) => PatientAccount;
-  updatePatientProfile: (updates: Partial<PatientAccount>) => void;
-  logoutPatient: () => void;
-  loginAdminAsRole: (role: StaffRole, rememberMe?: boolean) => void;
+  authLoading: boolean;
+  loginPatient: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  registerPatient: (data: {
+    name: string;
+    phone: string;
+    email: string;
+    password: string;
+  }) => Promise<{ ok: boolean; needsEmailConfirm?: boolean; error?: string }>;
+  updatePatientProfile: (updates: Partial<PatientAccount>) => Promise<void>;
+  logoutPatient: () => Promise<void>;
   loginAdminWithCredentials: (
     email: string,
     password: string,
-    rememberMe: boolean,
-    staffList?: StaffUser[]
-  ) => { ok: boolean; error?: 'invalid_email' | 'short_password' | 'wrong_password' | 'not_found' | 'disabled' };
-  updateAdminAccountEmail: (newEmail: string) => void;
-  logoutAdmin: () => void;
+    rememberMe: boolean
+  ) => Promise<{
+    ok: boolean;
+    error?:
+      | 'invalid_email'
+      | 'short_password'
+      | 'wrong_password'
+      | 'not_found'
+      | 'disabled'
+      | 'server_error';
+  }>;
+  updateAdminAccountEmail: (newEmail: string) => Promise<{ ok: boolean; error?: string }>;
+  updateAdminPassword: (newPassword: string) => Promise<{ ok: boolean; error?: string }>;
+  logoutAdmin: () => Promise<void>;
   hasPermission: (perm: StaffPermission) => boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+async function fetchProfileForUser(userId: string, email?: string) {
+  if (!supabase) return null;
+  const { data } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('auth_user_id', userId)
+    .maybeSingle();
+
+  if (data) return data;
+  if (email) {
+    const byEmail = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('email', email.toLowerCase())
+      .maybeSingle();
+    return byEmail.data ?? null;
+  }
+  return null;
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [patientUser, setPatientUser] = useState<PatientAccount | null>(() => {
-    try {
-      const raw = localStorage.getItem(PATIENT_KEY);
-      return raw ? (JSON.parse(raw) as PatientAccount) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [patientUser, setPatientUser] = useState<PatientAccount | null>(null);
+  const [adminUser, setAdminUser] = useState<StaffUser | null>(null);
+  const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
 
-  const [adminUser, setAdminUser] = useState<StaffUser | null>(loadAdminSession);
-
-  const getRegistry = (): PatientAccount[] => {
-    try {
-      const raw = localStorage.getItem(PATIENT_REGISTRY_KEY);
-      if (raw) return JSON.parse(raw) as PatientAccount[];
-    } catch {
-      // ignore
+  const applySupabaseSession = async (
+    user: { id: string; email?: string; user_metadata?: Record<string, unknown>; created_at?: string } | null
+  ) => {
+    if (!user) {
+      setAdminUser(null);
+      setPatientUser(null);
+      setAuthLoading(false);
+      return;
     }
-    return [DEFAULT_DEMO_PATIENT];
+
+    const profile = await fetchProfileForUser(user.id, user.email);
+    const role = profile?.role as string | undefined;
+
+    if (role && STAFF_ROLES.includes(role as StaffRole)) {
+      if (profile?.active === false) {
+        await supabase?.auth.signOut();
+        setAdminUser(null);
+        setPatientUser(null);
+      } else {
+        setAdminUser({
+          id: String(profile.id),
+          name: {
+            ar: String(profile.name_ar || user.email || 'مدير النظام'),
+            en: String(profile.name_en || user.email || 'Clinic Staff'),
+          },
+          email: String(profile.email || user.email || ''),
+          role: role as StaffRole,
+          active: Boolean(profile.active ?? true),
+        });
+        setPatientUser(null);
+      }
+    } else {
+      const meta = user.user_metadata ?? {};
+      setPatientUser({
+        id: String(profile?.id ?? user.id),
+        name: String(profile?.name_ar || meta.name || user.email?.split('@')[0] || 'Patient'),
+        phone: String(profile?.phone || meta.phone || ''),
+        email: String(profile?.email || user.email || ''),
+        createdAt: String(profile?.created_at ?? user.created_at ?? new Date().toISOString()).slice(0, 10),
+      });
+      setAdminUser(null);
+    }
+    setAuthLoading(false);
   };
 
-  const saveRegistry = (list: PatientAccount[]) => {
-    try {
-      localStorage.setItem(PATIENT_REGISTRY_KEY, JSON.stringify(list));
-    } catch {
-      // ignore
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) {
+      setAuthLoading(false);
+      return;
     }
-  };
+    let mounted = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (mounted) {
+        void applySupabaseSession(data.session?.user ?? null);
+      }
+    });
 
-  const loginPatient = (emailOrPhone: string): { ok: boolean; error?: string } => {
-    const clean = emailOrPhone.trim().toLowerCase();
-    const list = getRegistry();
-    const found =
-      list.find(
-        (p) =>
-          p.email.toLowerCase() === clean ||
-          p.phone.replace(/\s+/g, '') === clean.replace(/\s+/g, '')
-      ) || (clean === 'demo' ? DEFAULT_DEMO_PATIENT : undefined);
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (mounted) {
+        void applySupabaseSession(session?.user ?? null);
+      }
+    });
 
-    if (!found) {
-      return { ok: false, error: 'not_found' };
+    return () => {
+      mounted = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  const loginPatient: AuthContextValue['loginPatient'] = async (email, password) => {
+    if (!isSupabaseConfigured || !supabase) {
+      return { ok: false, error: 'SUPABASE_NOT_CONFIGURED' };
     }
-    setPatientUser(found);
-    try {
-      localStorage.setItem(PATIENT_KEY, JSON.stringify(found));
-    } catch {
-      // ignore
+    const cleanEmail = email.trim().toLowerCase();
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: cleanEmail,
+      password,
+    });
+    if (error || !data.user) {
+      return { ok: false, error: error?.message || 'INVALID_CREDENTIALS' };
     }
+    await applySupabaseSession(data.user);
     return { ok: true };
   };
 
-  const registerPatient = (data: { name: string; phone: string; email: string }): PatientAccount => {
-    const newAccount: PatientAccount = {
-      id: `pat-${Date.now()}`,
-      name: data.name.trim(),
-      phone: data.phone.trim(),
-      email: data.email.trim().toLowerCase(),
-      createdAt: new Date().toISOString().slice(0, 10),
-    };
-    const list = getRegistry();
-    saveRegistry([newAccount, ...list.filter((p) => p.email !== newAccount.email)]);
-    setPatientUser(newAccount);
-    try {
-      localStorage.setItem(PATIENT_KEY, JSON.stringify(newAccount));
-    } catch {
-      // ignore
+  const registerPatient: AuthContextValue['registerPatient'] = async ({
+    name,
+    phone,
+    email,
+    password,
+  }) => {
+    if (!isSupabaseConfigured || !supabase) {
+      return { ok: false, error: 'SUPABASE_NOT_CONFIGURED' };
     }
-    return newAccount;
+    const cleanEmail = email.trim().toLowerCase();
+    const { data, error } = await supabase.auth.signUp({
+      email: cleanEmail,
+      password,
+      options: {
+        data: { name: name.trim(), phone: phone.trim() },
+      },
+    });
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    if (data.user) {
+      await supabase.from('profiles').upsert(
+        {
+          auth_user_id: data.user.id,
+          name_ar: name.trim(),
+          name_en: name.trim(),
+          email: cleanEmail,
+          phone: phone.trim(),
+          role: 'patient',
+          active: true,
+        },
+        { onConflict: 'email' }
+      );
+      if (data.session) {
+        await applySupabaseSession(data.user);
+        return { ok: true };
+      }
+      return { ok: true, needsEmailConfirm: true };
+    }
+    return { ok: false, error: 'SIGNUP_FAILED' };
   };
 
-  const updatePatientProfile = (updates: Partial<PatientAccount>) => {
+  const updatePatientProfile: AuthContextValue['updatePatientProfile'] = async (updates) => {
     if (!patientUser) return;
     const updated = { ...patientUser, ...updates };
     setPatientUser(updated);
-    const list = getRegistry().map((p) => (p.id === updated.id ? updated : p));
-    saveRegistry(list);
-    try {
-      localStorage.setItem(PATIENT_KEY, JSON.stringify(updated));
-    } catch {
-      // ignore
+    if (supabase) {
+      await supabase
+        .from('profiles')
+        .update({
+          name_ar: updated.name,
+          name_en: updated.name,
+          phone: updated.phone,
+        })
+        .eq('id', updated.id);
     }
   };
 
-  const logoutPatient = () => {
+  const logoutPatient = async () => {
+    await supabase?.auth.signOut();
     setPatientUser(null);
-    try {
-      localStorage.removeItem(PATIENT_KEY);
-    } catch {
-      // ignore
-    }
   };
 
-  const loginAdminAsRole = (role: StaffRole, rememberMe = false) => {
-    const staff = DEMO_STAFF_ACCOUNTS.find((s) => s.role === role) ?? DEMO_STAFF_ACCOUNTS[0];
-    setAdminUser(staff);
-    persistAdminSession(staff, rememberMe);
-  };
-
-  const loginAdminWithCredentials: AuthContextValue['loginAdminWithCredentials'] = (
+  const loginAdminWithCredentials: AuthContextValue['loginAdminWithCredentials'] = async (
     email,
-    password,
-    rememberMe,
-    staffList
+    password
   ) => {
     const cleanEmail = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
@@ -265,38 +267,52 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!password || password.length < 6) {
       return { ok: false, error: 'short_password' };
     }
-    const directory = staffList ?? DEMO_STAFF_ACCOUNTS;
-    const staff = directory.find((s) => s.email.toLowerCase() === cleanEmail);
-    if (!staff) {
-      return { ok: false, error: 'not_found' };
+    if (!isSupabaseConfigured || !supabase) {
+      return { ok: false, error: 'server_error' };
     }
-    if (!staff.active) {
-      return { ok: false, error: 'disabled' };
-    }
-    if (!verifyDemoAdminPassword(password)) {
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: cleanEmail,
+      password,
+    });
+
+    if (error || !data.user) {
       return { ok: false, error: 'wrong_password' };
     }
-    setAdminUser(staff);
-    persistAdminSession(staff, rememberMe);
+
+    const profile = await fetchProfileForUser(data.user.id, cleanEmail);
+    if (!profile || !STAFF_ROLES.includes(profile.role as StaffRole)) {
+      await supabase.auth.signOut();
+      return { ok: false, error: 'not_found' };
+    }
+    if (profile.active === false) {
+      await supabase.auth.signOut();
+      return { ok: false, error: 'disabled' };
+    }
+
+    await applySupabaseSession(data.user);
     return { ok: true };
   };
 
-  const updateAdminAccountEmail = (newEmail: string) => {
-    if (!adminUser) return;
-    const updated: StaffUser = { ...adminUser, email: newEmail.trim().toLowerCase() };
-    setAdminUser(updated);
-    const remembered = Boolean(localStorage.getItem(ADMIN_KEY));
-    persistAdminSession(updated, remembered);
+  const updateAdminAccountEmail: AuthContextValue['updateAdminAccountEmail'] = async (newEmail) => {
+    if (!adminUser || !supabase) return { ok: false, error: 'NOT_AUTHENTICATED' };
+    const clean = newEmail.trim().toLowerCase();
+    const { error } = await supabase.auth.updateUser({ email: clean });
+    if (error) return { ok: false, error: error.message };
+    await supabase.from('profiles').update({ email: clean }).eq('id', adminUser.id);
+    setAdminUser({ ...adminUser, email: clean });
+    return { ok: true };
   };
 
-  const logoutAdmin = () => {
+  const updateAdminPassword: AuthContextValue['updateAdminPassword'] = async (newPassword) => {
+    if (!adminUser || !supabase) return { ok: false, error: 'NOT_AUTHENTICATED' };
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    return error ? { ok: false, error: error.message } : { ok: true };
+  };
+
+  const logoutAdmin = async () => {
+    await supabase?.auth.signOut();
     setAdminUser(null);
-    try {
-      localStorage.removeItem(ADMIN_KEY);
-      sessionStorage.removeItem(ADMIN_KEY);
-    } catch {
-      // ignore
-    }
   };
 
   const hasPermission = (perm: StaffPermission): boolean => {
@@ -309,13 +325,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         patientUser,
         adminUser,
+        authLoading,
         loginPatient,
         registerPatient,
         updatePatientProfile,
         logoutPatient,
-        loginAdminAsRole,
         loginAdminWithCredentials,
         updateAdminAccountEmail,
+        updateAdminPassword,
         logoutAdmin,
         hasPermission,
       }}

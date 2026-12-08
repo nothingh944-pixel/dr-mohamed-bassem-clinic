@@ -6,27 +6,25 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  Info,
+  Loader2,
   Lock,
-  ShieldCheck,
 } from 'lucide-react';
 import { CLINIC_CONFIG } from '../../config/clinic';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { useClinicData } from '../../context/ClinicDataContext';
 import { ClinicLogo } from '../../components/DentalVisuals';
 import { ThemeToggle } from '../../components/ThemeToggle';
 
 export const AdminLoginPage: React.FC = () => {
   const { lang, toggleLang, t } = useLanguage();
-  const { adminUser, patientUser, loginAdminAsRole, loginAdminWithCredentials } = useAuth();
-  const { staffUsers } = useClinicData();
+  const { adminUser, patientUser, authLoading, loginAdminWithCredentials } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const BackIcon = lang === 'ar' ? ArrowRight : ArrowLeft;
 
@@ -37,19 +35,21 @@ export const AdminLoginPage: React.FC = () => {
         : 'Admin Sign In | Dr. Mohamed Bassem Clinic';
   }, [lang]);
 
-  if (adminUser) {
+  if (!authLoading && adminUser) {
     return <Navigate to="/admin/dashboard" replace />;
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = loginAdminWithCredentials(email, password, rememberMe, staffUsers);
+    setSubmitting(true);
+    setError(null);
+    const res = await loginAdminWithCredentials(email, password, rememberMe);
+    setSubmitting(false);
+
     if (!res.ok) {
       if (res.error === 'invalid_email') {
         setError(
-          lang === 'ar'
-            ? 'يرجى إدخال بريد إلكتروني صحيح.'
-            : 'Please enter a valid email address.'
+          lang === 'ar' ? 'يرجى إدخال بريد إلكتروني صحيح.' : 'Please enter a valid email address.'
         );
       } else if (res.error === 'short_password') {
         setError(
@@ -60,8 +60,8 @@ export const AdminLoginPage: React.FC = () => {
       } else if (res.error === 'wrong_password') {
         setError(
           lang === 'ar'
-            ? 'كلمة المرور غير صحيحة. (كلمة المرور الافتراضية التجريبية: Admin@1234)'
-            : 'Incorrect password. (Default demo password: Admin@1234)'
+            ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
+            : 'Invalid email or password.'
         );
       } else if (res.error === 'disabled') {
         setError(
@@ -72,13 +72,12 @@ export const AdminLoginPage: React.FC = () => {
       } else {
         setError(
           lang === 'ar'
-            ? 'بيانات الدخول غير صحيحة أو الحساب غير مسجل ضمن طاقم الإدارة.'
-            : 'Invalid credentials or account not registered in staff directory.'
+            ? 'هذا الحساب غير مسجل ضمن طاقم الإدارة.'
+            : 'This account is not registered as clinic staff.'
         );
       }
       return;
     }
-    setError(null);
     navigate('/admin/dashboard');
   };
 
@@ -106,7 +105,6 @@ export const AdminLoginPage: React.FC = () => {
         </div>
 
         <div className="rounded-3xl bg-white dark:bg-dark-card border border-silver-300 dark:border-dark-border border-t-4 border-t-navy-900 dark:border-t-dark-primary p-6 sm:p-8 shadow-xl space-y-6">
-          {/* Clinic Logo & Name + Title */}
           <div className="flex flex-col items-center text-center space-y-3">
             <ClinicLogo size="lg" />
             <div>
@@ -119,8 +117,8 @@ export const AdminLoginPage: React.FC = () => {
               </h1>
               <p className="text-xs text-steel-600 dark:text-dark-muted mt-1">
                 {lang === 'ar'
-                  ? 'بوابة مستقلة لإدارة العيادة — لا يُتاح إنشاء حسابات إدارية للعامة'
-                  : 'Restricted clinic administration portal — accounts are provisioned by Super Admin only'}
+                  ? 'بوابة مستقلة لإدارة العيادة — مصادقة محمية عبر Supabase Auth'
+                  : 'Restricted clinic administration portal — secured with Supabase Auth'}
               </p>
             </div>
           </div>
@@ -132,15 +130,6 @@ export const AdminLoginPage: React.FC = () => {
                 : 'Notice: You are currently signed in as a Patient. Patient accounts cannot access Admin routes.'}
             </div>
           )}
-
-          <div className="rounded-2xl bg-surface-50 dark:bg-dark-elevated border border-silver-300 dark:border-dark-border p-3.5 flex items-start gap-2.5 text-xs text-steel-600 dark:text-dark-muted">
-            <Info className="w-4 h-4 text-navy-900 dark:text-dark-primary shrink-0 mt-0.5" />
-            <span>
-              {lang === 'ar'
-                ? 'بيانات الدخول الافتراضية للتجربة: البريد admin@clinic.demo — كلمة المرور Admin@1234 (يمكنك تعديلهما من الإعدادات بعد الدخول).'
-                : 'Default demo credentials: admin@clinic.demo / Admin@1234 (editable in Admin Settings after sign in).'}
-            </span>
-          </div>
 
           {error && (
             <div
@@ -167,7 +156,7 @@ export const AdminLoginPage: React.FC = () => {
                 autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@clinic.demo"
+                placeholder="admin@drbassemclinic.com"
                 className="w-full px-4 py-3 rounded-xl border border-silver-300 dark:border-dark-border bg-white dark:bg-dark-elevated text-navy-900 dark:text-dark-text text-sm focus:outline-none focus:border-navy-900 dark:focus:border-dark-primary"
               />
             </div>
@@ -224,46 +213,13 @@ export const AdminLoginPage: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-extrabold text-sm hover:bg-steel-600 dark:hover:bg-dark-silver transition-colors shadow-md cursor-pointer"
+              disabled={submitting}
+              className="w-full py-3.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-extrabold text-sm hover:bg-steel-600 dark:hover:bg-dark-silver transition-colors shadow-md cursor-pointer disabled:opacity-70 inline-flex items-center justify-center gap-2"
             >
-              {lang === 'ar' ? 'تسجيل الدخول' : 'Sign In'}
+              {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>{lang === 'ar' ? 'تسجيل الدخول' : 'Sign In'}</span>
             </button>
           </form>
-
-          {/* Demo Role Switcher for Frontend Testing */}
-          <div className="pt-4 border-t border-silver-200 dark:border-dark-border space-y-2.5">
-            <div className="text-xs font-bold text-steel-600 dark:text-dark-muted flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-navy-900 dark:text-dark-primary" />
-              <span>
-                {lang === 'ar'
-                  ? 'اختبار سريع لصلاحيات الأدوار (وضع العرض فقط):'
-                  : 'Quick Role Demo Testing (Preview Only):'}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {staffUsers
-                .filter((s) => s.active)
-                .slice(0, 4)
-                .map((staff) => (
-                  <button
-                    key={staff.id}
-                    type="button"
-                    onClick={() => {
-                      loginAdminAsRole(staff.role, rememberMe);
-                      navigate('/admin/dashboard');
-                    }}
-                    className="p-2.5 rounded-xl border border-silver-300 dark:border-dark-border bg-surface-50 dark:bg-dark-elevated hover:border-navy-900 dark:hover:border-dark-primary text-start transition-colors cursor-pointer"
-                  >
-                    <div className="text-xs font-bold text-navy-900 dark:text-dark-text">
-                      {t(staff.name)}
-                    </div>
-                    <div className="text-[11px] text-steel-600 dark:text-dark-muted">
-                      {staff.email}
-                    </div>
-                  </button>
-                ))}
-            </div>
-          </div>
         </div>
       </div>
     </div>

@@ -1,5 +1,7 @@
 import { supabase, isSupabaseConfigured } from './supabase';
 import {
+  ActivityLogEntry,
+  AdminNotification,
   Appointment,
   ContactMessage,
   EditableSiteContent,
@@ -370,4 +372,86 @@ export async function sendAutomatedWhatsAppConfirmation(payload: {
   } catch (err) {
     return { ok: false, error: String(err) };
   }
+}
+
+export async function uploadClinicImageToSupabase(
+  file: File,
+  folder: 'brand' | 'gallery' = 'brand'
+): Promise<string | null> {
+  if (!isSupabaseConfigured || !supabase) return null;
+  const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+  const safeExt = ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext) ? ext : 'jpg';
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
+
+  const { error } = await supabase.storage.from('clinic-media').upload(path, file, {
+    cacheControl: '3600',
+    upsert: false,
+  });
+
+  if (error) return null;
+  const { data } = supabase.storage.from('clinic-media').getPublicUrl(path);
+  return data?.publicUrl ?? null;
+}
+
+export async function fetchAdminNotificationsFromSupabase(): Promise<AdminNotification[] | null> {
+  if (!isSupabaseConfigured || !supabase) return null;
+  const { data, error } = await supabase
+    .from('admin_notifications')
+    .select('*')
+    .order('submitted_at', { ascending: false });
+
+  if (error || !data) return null;
+  return data.map((r) => ({
+    id: String(r.id),
+    appointmentId: String(r.appointment_id),
+    patientName: String(r.patient_name),
+    phone: String(r.phone),
+    serviceSlug: String(r.service_slug),
+    appointmentDate: String(r.appointment_date),
+    appointmentTime: String(r.appointment_time),
+    submittedAt: String(r.submitted_at),
+    read: Boolean(r.read),
+    isDemo: false,
+  }));
+}
+
+export async function syncAdminNotificationToSupabase(n: AdminNotification) {
+  if (!isSupabaseConfigured || !supabase) return;
+  await supabase.from('admin_notifications').upsert({
+    id: n.id,
+    appointment_id: n.appointmentId,
+    patient_name: n.patientName,
+    phone: n.phone,
+    service_slug: n.serviceSlug,
+    appointment_date: n.appointmentDate,
+    appointment_time: n.appointmentTime,
+    submitted_at: n.submittedAt,
+    read: n.read,
+  });
+}
+
+export async function markAdminNotificationReadInSupabase(id: string, read = true) {
+  if (!isSupabaseConfigured || !supabase) return;
+  await supabase.from('admin_notifications').update({ read }).eq('id', id);
+}
+
+export async function markAllAdminNotificationsReadInSupabase() {
+  if (!isSupabaseConfigured || !supabase) return;
+  await supabase.from('admin_notifications').update({ read: true }).eq('read', false);
+}
+
+export async function deleteAdminNotificationFromSupabase(id: string) {
+  if (!isSupabaseConfigured || !supabase) return;
+  await supabase.from('admin_notifications').delete().eq('id', id);
+}
+
+export async function syncActivityLogToSupabase(entry: ActivityLogEntry) {
+  if (!isSupabaseConfigured || !supabase) return;
+  await supabase.from('admin_activity_log').insert({
+    id: entry.id,
+    actor_name: entry.actorName,
+    actor_role: entry.actorRole,
+    action_ar: entry.action.ar,
+    action_en: entry.action.en,
+  });
 }

@@ -46,7 +46,7 @@ const STATUS_LABELS: Record<AppointmentStatus, { ar: string; en: string; cls: st
 
 export const PatientPortalPage: React.FC = () => {
   const { lang, t } = useLanguage();
-  const { patientUser, updatePatientProfile, logoutPatient } = useAuth();
+  const { patientUser, authLoading, updatePatientProfile, logoutPatient } = useAuth();
   const {
     appointments,
     services,
@@ -85,6 +85,14 @@ export const PatientPortalPage: React.FC = () => {
         ? 'بوابة المريض | عيادة د. محمد باسم'
         : 'Patient Portal | Dr. Mohamed Bassem';
   }, [lang]);
+
+  if (authLoading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center text-sm font-bold text-navy-900 dark:text-dark-text">
+        {lang === 'ar' ? 'جاري التحقق من الجلسة...' : 'Verifying session...'}
+      </div>
+    );
+  }
 
   if (!patientUser) {
     return <Navigate to="/login" replace />;

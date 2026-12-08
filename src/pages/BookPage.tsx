@@ -242,8 +242,8 @@ export const BookPage: React.FC = () => {
           <Info className="w-5 h-5 text-steel-600 dark:text-dark-primary shrink-0 mt-0.5" />
           <p>
             {lang === 'ar'
-              ? 'حجز تجريبي (واجهة أمامية): يتم حفظ الموعد محليًا لعرضه في "مواعيدي" ولوحة التحكم التجريبية، ولم يتم إرساله فعليًا للعيادة.'
-              : 'Demo Booking (Frontend Only): Saved locally to preview in My Appointments and Admin Dashboard; NOT sent to a live clinic server.'}
+              ? 'يتم تسجيل موعدك مباشرة في نظام العيادة وإشعار الإدارة فورًا لمتابعة وتأكيد الحجز.'
+              : 'Your appointment is recorded directly in the clinic system and notifies our team immediately for confirmation.'}
           </p>
         </RevealSection>
 
@@ -283,13 +283,13 @@ export const BookPage: React.FC = () => {
                 <div>
                   <h2 className="text-xl sm:text-2xl font-extrabold text-navy-900 dark:text-dark-text">
                     {lang === 'ar'
-                      ? 'تم تسجيل الحجز التجريبي بنجاح!'
-                      : 'Demo Appointment Recorded!'}
+                      ? 'تم تسجيل طلب الحجز بنجاح!'
+                      : 'Appointment Request Submitted!'}
                   </h2>
                   <p className="mt-1 text-sm text-steel-600 dark:text-dark-muted">
                     {lang === 'ar'
-                      ? 'تنبيه: هذا تأكيد تجريبي للواجهة الأمامية فقط ولم يتم إرساله فعليًا للعيادة.'
-                      : 'Reminder: This is a frontend demo confirmation only and was not sent to the clinic.'}
+                      ? 'تم حفظ موعدك في نظام العيادة وإرساله للإدارة، وسنتواصل معك لتأكيد الموعد.'
+                      : 'Your appointment has been saved in our clinic system and sent to our team for confirmation.'}
                   </p>
                 </div>
               </div>
