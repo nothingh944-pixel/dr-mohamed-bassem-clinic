@@ -11,6 +11,7 @@ import {
   WorkSchedule,
 } from '../types/clinic';
 import { GalleryItem } from '../data/gallery';
+import { inferServiceCategory, ServiceCategory } from '../data/services';
 
 export async function fetchSupabaseClinicData(): Promise<{
   appointments?: Appointment[];
@@ -78,12 +79,21 @@ export async function fetchSupabaseClinicData(): Promise<{
     if (svcRes.data && svcRes.data.length > 0) {
       out.services = svcRes.data.map((r) => ({
         slug: r.slug,
+        category: (r.category as ServiceCategory) || inferServiceCategory(r.slug),
         icon: r.icon,
         accentGradient: r.accent_gradient,
         title: { ar: r.title_ar, en: r.title_en },
         shortDesc: { ar: r.short_desc_ar, en: r.short_desc_en },
         fullDesc: { ar: r.full_desc_ar, en: r.full_desc_en },
         duration: { ar: r.duration_ar, en: r.duration_en },
+        sessionsCount:
+          r.sessions_ar || r.sessions_en
+            ? { ar: r.sessions_ar ?? '', en: r.sessions_en ?? r.sessions_ar ?? '' }
+            : undefined,
+        heroImageUrl: r.hero_image_url ?? undefined,
+        galleryImages: Array.isArray(r.gallery_images) ? r.gallery_images : [],
+        preCare: Array.isArray(r.pre_care) ? r.pre_care : [],
+        postCare: Array.isArray(r.post_care) ? r.post_care : [],
         price: { ar: r.price_ar, en: r.price_en },
         benefits: r.benefits ?? [],
         steps: r.steps ?? [],
@@ -192,6 +202,7 @@ export async function syncServiceToSupabase(s: ManagedService) {
   if (!isSupabaseConfigured || !supabase) return;
   await supabase.from('services').upsert({
     slug: s.slug,
+    category: s.category ?? inferServiceCategory(s.slug),
     icon: s.icon,
     accent_gradient: s.accentGradient,
     title_ar: s.title.ar,
@@ -202,6 +213,12 @@ export async function syncServiceToSupabase(s: ManagedService) {
     full_desc_en: s.fullDesc.en,
     duration_ar: s.duration.ar,
     duration_en: s.duration.en,
+    sessions_ar: s.sessionsCount?.ar ?? null,
+    sessions_en: s.sessionsCount?.en ?? null,
+    hero_image_url: s.heroImageUrl ?? null,
+    gallery_images: s.galleryImages ?? [],
+    pre_care: s.preCare ?? [],
+    post_care: s.postCare ?? [],
     price_ar: s.price.ar,
     price_en: s.price.en,
     benefits: s.benefits,

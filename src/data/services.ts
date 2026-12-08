@@ -21,8 +21,28 @@ export interface ServiceFaq {
   answer: BilingualText;
 }
 
+export type ServiceCategory = 'cosmetic' | 'therapeutic' | 'preventive' | 'surgical';
+
+export const SERVICE_CATEGORIES: { id: 'all' | ServiceCategory; label: BilingualText }[] = [
+  { id: 'all', label: { ar: 'كل الخدمات', en: 'All Services' } },
+  { id: 'cosmetic', label: { ar: 'تجميلية', en: 'Cosmetic' } },
+  { id: 'therapeutic', label: { ar: 'علاجية', en: 'Therapeutic' } },
+  { id: 'preventive', label: { ar: 'وقائية', en: 'Preventive' } },
+  { id: 'surgical', label: { ar: 'جراحية', en: 'Surgical' } },
+];
+
+export function inferServiceCategory(slug: string): ServiceCategory {
+  if (['cosmetic-dentistry', 'teeth-whitening', 'orthodontics', 'dental-prosthetics'].includes(slug)) {
+    return 'cosmetic';
+  }
+  if (slug === 'dental-implants') return 'surgical';
+  if (slug === 'teeth-cleaning') return 'preventive';
+  return 'therapeutic';
+}
+
 export interface DentalService {
   slug: string;
+  category?: ServiceCategory;
   title: BilingualText;
   shortDesc: BilingualText;
   fullDesc: BilingualText;
@@ -30,6 +50,11 @@ export interface DentalService {
   accentGradient: string;
   featured?: boolean;
   duration: BilingualText;
+  sessionsCount?: BilingualText;
+  heroImageUrl?: string;
+  galleryImages?: string[];
+  preCare?: BilingualText[];
+  postCare?: BilingualText[];
   benefits: BilingualText[];
   steps: ServiceStep[];
   faqs: ServiceFaq[];
