@@ -5,7 +5,6 @@ import {
   Calendar,
   CalendarCheck,
   CheckCheck,
-  Edit3,
   LogOut,
   Star,
   Trash2,
@@ -203,29 +202,14 @@ export const PatientPortalPage: React.FC = () => {
 
         <div className="flex flex-wrap gap-2 pt-1">
           {canModify && (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingApt(apt);
-                  setEditDate(apt.date);
-                  setEditTime(apt.time);
-                  setEditError(null);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-silver-300 dark:border-dark-border text-xs font-bold text-navy-900 dark:text-dark-text hover:bg-surface-50 dark:hover:bg-dark-elevated cursor-pointer"
-              >
-                <Edit3 className="w-3.5 h-3.5" />
-                <span>{lang === 'ar' ? 'تعديل الموعد' : 'Reschedule'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => updateAppointment(apt.id, { status: 'cancelled' })}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-200 border border-rose-200 dark:border-rose-800 text-xs font-bold hover:bg-rose-100 cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>{lang === 'ar' ? 'إلغاء الموعد' : 'Cancel'}</span>
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => updateAppointment(apt.id, { status: 'cancelled' })}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-200 border border-rose-200 dark:border-rose-800 text-xs font-bold hover:bg-rose-100 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>{lang === 'ar' ? 'إلغاء الموعد' : 'Cancel'}</span>
+            </button>
           )}
 
           {canReview && (

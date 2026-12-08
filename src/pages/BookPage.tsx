@@ -6,7 +6,6 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
-  Edit3,
   Info,
   Loader2,
   Trash2,
@@ -202,12 +201,6 @@ export const BookPage: React.FC = () => {
     }, 300);
   };
 
-  const handleEdit = () => {
-    if (!submittedBooking) return;
-    setForm(submittedBooking);
-    setSubmittedBooking(null);
-  };
-
   const handleCancelBooking = () => {
     if (submittedId) {
       updateAppointment(submittedId, { status: 'cancelled' });
@@ -355,14 +348,6 @@ export const BookPage: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={handleEdit}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-sm hover:bg-steel-600 transition-colors cursor-pointer"
-                >
-                  <Edit3 className="w-4 h-4" />
-                  <span>{lang === 'ar' ? 'تعديل بيانات الحجز' : 'Edit Booking'}</span>
-                </button>
                 <button
                   type="button"
                   onClick={handleCancelBooking}
