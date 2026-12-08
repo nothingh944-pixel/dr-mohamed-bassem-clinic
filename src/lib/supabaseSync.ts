@@ -333,3 +333,30 @@ export async function deleteContactMessageInSupabase(
   const { error } = await supabase.from('contact_messages').delete().eq('id', id);
   return error ? { ok: false, error: error.message } : { ok: true };
 }
+
+export async function sendAutomatedWhatsAppConfirmation(payload: {
+  phone: string;
+  patientName: string;
+  serviceTitle: string;
+  date: string;
+  time: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, error: 'SUPABASE_NOT_CONFIGURED' };
+  }
+  try {
+    const { data, error } = await supabase.functions.invoke('send-whatsapp-confirmation', {
+      body: payload,
+    });
+    if (error) {
+      return { ok: false, error: error.message || 'EDGE_FUNCTION_UNAVAILABLE' };
+    }
+    const parsed = data as { ok?: boolean; error?: string } | null;
+    if (parsed?.ok) {
+      return { ok: true };
+    }
+    return { ok: false, error: parsed?.error || 'WHATSAPP_API_NOT_CONFIGURED' };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
+}

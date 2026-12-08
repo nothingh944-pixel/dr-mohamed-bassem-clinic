@@ -407,18 +407,42 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     let active = true;
     fetchSupabaseClinicData().then((remote) => {
       if (!active || !remote) return;
-      setState((prev) => ({
-        ...prev,
-        appointments: remote.appointments ?? prev.appointments,
-        services: remote.services ?? prev.services,
-        patients: remote.patients ?? prev.patients,
-        schedule: remote.schedule ?? prev.schedule,
-        content: {
-          ...prev.content,
-          ...(remote.content ?? {}),
-          gallery: remote.gallery ?? prev.content.gallery,
-        },
-      }));
+      setState((prev) => {
+        const nextAppointments = remote.appointments ?? prev.appointments;
+        const baseNotifs = remote.appointments
+          ? prev.adminNotifications.filter((n) => !n.isDemo)
+          : prev.adminNotifications;
+
+        const existingAptIds = new Set(baseNotifs.map((n) => n.appointmentId));
+        const missingNewNotifs: AdminNotification[] = nextAppointments
+          .filter((apt) => apt.status === 'new' && !existingAptIds.has(apt.id))
+          .map((apt) => ({
+            id: `adm-sync-${apt.id}`,
+            appointmentId: apt.id,
+            patientName: apt.patientName,
+            phone: apt.phone,
+            serviceSlug: apt.serviceSlug,
+            appointmentDate: apt.date,
+            appointmentTime: apt.time,
+            submittedAt: apt.createdAt || new Date().toISOString(),
+            read: false,
+            isDemo: false,
+          }));
+
+        return {
+          ...prev,
+          appointments: nextAppointments,
+          adminNotifications: [...missingNewNotifs, ...baseNotifs],
+          services: remote.services ?? prev.services,
+          patients: remote.patients ?? prev.patients,
+          schedule: remote.schedule ?? prev.schedule,
+          content: {
+            ...prev.content,
+            ...(remote.content ?? {}),
+            gallery: remote.gallery ?? prev.content.gallery,
+          },
+        };
+      });
     });
     return () => {
       active = false;

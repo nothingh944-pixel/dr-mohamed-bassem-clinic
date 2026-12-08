@@ -223,3 +223,20 @@ create policy "Allow update contact messages"
 create policy "Allow delete contact messages"
   on public.contact_messages for delete
   using (true);
+
+-- Enable Realtime for appointments and contact_messages
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'appointments'
+  ) then
+    alter publication supabase_realtime add table public.appointments;
+  end if;
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'contact_messages'
+  ) then
+    alter publication supabase_realtime add table public.contact_messages;
+  end if;
+end $$;

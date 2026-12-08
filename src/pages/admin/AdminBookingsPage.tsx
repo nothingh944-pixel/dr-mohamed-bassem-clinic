@@ -14,6 +14,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useClinicData } from '../../context/ClinicDataContext';
 import { Appointment, AppointmentStatus } from '../../types/clinic';
+import { sendAutomatedWhatsAppConfirmation } from '../../lib/supabaseSync';
 
 export const AdminBookingsPage: React.FC = () => {
   const { lang, t } = useLanguage();
@@ -29,6 +30,8 @@ export const AdminBookingsPage: React.FC = () => {
 
   const [detailApt, setDetailApt] = useState<Appointment | null>(null);
   const [whatsappConfirmApt, setWhatsappConfirmApt] = useState<Appointment | null>(null);
+  const [waAutoState, setWaAutoState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const [waAutoError, setWaAutoError] = useState<string | null>(null);
   const [waCopied, setWaCopied] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const [manualOpen, setManualOpen] = useState(false);
@@ -89,11 +92,26 @@ export const AdminBookingsPage: React.FC = () => {
     };
   };
 
-  const handleStatusChange = (apt: Appointment, nextStatus: AppointmentStatus) => {
+  const handleStatusChange = async (apt: Appointment, nextStatus: AppointmentStatus) => {
     updateAppointment(apt.id, { status: nextStatus }, actor);
     if (nextStatus === 'confirmed') {
       setWhatsappConfirmApt({ ...apt, status: 'confirmed' });
       setWaCopied(false);
+      setWaAutoState('sending');
+      setWaAutoError(null);
+      const res = await sendAutomatedWhatsAppConfirmation({
+        phone: apt.phone,
+        patientName: apt.patientName,
+        serviceTitle: getServiceTitle(apt.serviceSlug),
+        date: apt.date,
+        time: apt.time,
+      });
+      if (res.ok) {
+        setWaAutoState('sent');
+      } else {
+        setWaAutoState('failed');
+        setWaAutoError(res.error ?? 'WHATSAPP_API_NOT_CONFIGURED');
+      }
     }
   };
 
@@ -185,9 +203,17 @@ export const AdminBookingsPage: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="text-sm font-extrabold text-emerald-950 dark:text-emerald-100">
-                    {lang === 'ar'
-                      ? `تم تأكيد حجز ${whatsappConfirmApt.patientName} — رسالة واتساب جاهزة`
-                      : `Confirmed ${whatsappConfirmApt.patientName}'s booking — WhatsApp message ready`}
+                    {waAutoState === 'sending'
+                      ? lang === 'ar'
+                        ? `تم تأكيد حجز ${whatsappConfirmApt.patientName} — جاري إرسال رسالة واتساب تلقائيًا...`
+                        : `Confirmed ${whatsappConfirmApt.patientName} — sending WhatsApp automatically...`
+                      : waAutoState === 'sent'
+                        ? lang === 'ar'
+                          ? `تم تأكيد الحجز وإرسال رسالة واتساب تلقائيًا إلى ${whatsappConfirmApt.patientName}`
+                          : `Confirmed & WhatsApp sent automatically to ${whatsappConfirmApt.patientName}`
+                        : lang === 'ar'
+                          ? `تم تأكيد حجز ${whatsappConfirmApt.patientName} — تعذر الإرسال التلقائي (${waAutoError ?? 'غير مربوط'})`
+                          : `Confirmed ${whatsappConfirmApt.patientName} — auto-send unavailable (${waAutoError ?? 'Not configured'})`}
                   </h2>
                   <p className="text-xs text-emerald-800 dark:text-emerald-200 mt-1 whitespace-pre-line">
                     {wa.msg}
