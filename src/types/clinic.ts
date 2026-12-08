@@ -101,6 +101,16 @@ export interface ContactMessage {
   createdAt: string;
 }
 
+export interface PatientReview {
+  id: string;
+  patientName: string;
+  serviceSlug?: string;
+  rating: number;
+  comment: string;
+  approved: boolean;
+  createdAt: string;
+}
+
 export type StaffRole = 'admin' | 'doctor' | 'receptionist' | 'content_manager';
 
 export type StaffPermission =

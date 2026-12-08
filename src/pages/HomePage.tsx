@@ -1,13 +1,15 @@
-﻿import React, { useEffect } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
   CalendarCheck,
+  CheckCircle2,
   Clock,
   Cpu,
   HeartHandshake,
+  Loader2,
   ShieldCheck,
   Sparkles,
   Star,
@@ -34,9 +36,60 @@ import {
 
 export const HomePage: React.FC = () => {
   const { lang, t } = useLanguage();
-  const { services, content } = useClinicData();
+  const { services, content, reviews, submitReview } = useClinicData();
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
   const shouldReduce = useReducedMotion();
+
+  const [revName, setRevName] = useState('');
+  const [revService, setRevService] = useState('');
+  const [revRating, setRevRating] = useState(5);
+  const [revComment, setRevComment] = useState('');
+  const [revSending, setRevSending] = useState(false);
+  const [revError, setRevError] = useState<string | null>(null);
+  const [revSuccess, setRevSuccess] = useState(false);
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRevError(null);
+    setRevSuccess(false);
+    if (revName.trim().length < 2) {
+      setRevError(lang === 'ar' ? 'يرجى إدخال اسمك (حرفين على الأقل).' : 'Please enter your name.');
+      return;
+    }
+    if (revComment.trim().length < 5) {
+      setRevError(
+        lang === 'ar'
+          ? 'يرجى كتابة تعليقك (5 أحرف على الأقل).'
+          : 'Please write your review (at least 5 characters).'
+      );
+      return;
+    }
+    setRevSending(true);
+    const res = await submitReview({
+      patientName: revName,
+      serviceSlug: revService || undefined,
+      rating: revRating,
+      comment: revComment,
+    });
+    setRevSending(false);
+    if (!res.ok) {
+      setRevError(
+        res.error || (lang === 'ar' ? 'تعذر حفظ التقييم حاليًا.' : 'Could not save review.')
+      );
+      return;
+    }
+    setRevName('');
+    setRevService('');
+    setRevRating(5);
+    setRevComment('');
+    setRevSuccess(true);
+  };
+
+  const getServiceLabel = (slug?: string) => {
+    if (!slug) return lang === 'ar' ? 'زيارة العيادة' : 'Clinic Visit';
+    const found = services.find((s) => s.slug === slug);
+    return found ? t(found.title) : slug;
+  };
 
   useEffect(() => {
     document.title =
@@ -326,50 +379,179 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 6. Patient Testimonials */}
+      {/* 6. Patient Testimonials (Real Reviews) */}
       <section id="testimonials" className="py-16 sm:py-20 bg-white dark:bg-dark-bg scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <RevealSection>
             <SectionHeader
-              eyebrow={lang === 'ar' ? 'آراء المرضى' : 'Patient Testimonials'}
-              title={lang === 'ar' ? 'تجارب المرضى (نماذج عرض)' : 'Patient Experiences (Demo Samples)'}
+              eyebrow={lang === 'ar' ? 'آراء المرضى' : 'Patient Reviews'}
+              title={lang === 'ar' ? 'تقييمات المرضى الحقيقية' : 'Verified Patient Reviews'}
               subtitle={
                 lang === 'ar'
-                  ? 'أمثلة تجريبية لتصميم قسم التقييمات ويمكن استبدالها بتقييمات المرضى الحقيقية لاحقًا.'
-                  : 'Sample testimonial cards ready to be replaced with verified patient reviews.'
+                  ? 'شاركنا تجربتك في العيادة أو اطّلع على آراء مرضانا الكرام.'
+                  : 'Share your clinic experience or read feedback from our patients.'
               }
             />
           </RevealSection>
 
-          <StaggerGrid className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {content.testimonials.map((review) => (
-              <StaggerItem key={review.id}>
-                <div className="h-full rounded-3xl p-6 bg-surface-50 dark:bg-dark-card border border-silver-300/60 dark:border-dark-border flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
-                  <div>
-                    <div className="flex items-center gap-1 mb-4">
-                      {Array.from({ length: review.rating }).map((_, i) => (
-                        <Star
-                          key={i}
-                          className="w-4 h-4 fill-navy-900 text-navy-900 dark:fill-dark-primary dark:text-dark-primary"
-                        />
-                      ))}
+          {reviews.length === 0 ? (
+            <RevealSection className="mt-10 max-w-xl mx-auto rounded-3xl p-8 bg-surface-50 dark:bg-dark-card border border-silver-300/60 dark:border-dark-border text-center">
+              <p className="text-sm font-bold text-steel-600 dark:text-dark-muted">
+                {lang === 'ar'
+                  ? 'لا توجد تقييمات منشورة بعد — كن أول من يشاركنا رأيه!'
+                  : 'No reviews yet — be the first to share your experience!'}
+              </p>
+            </RevealSection>
+          ) : (
+            <StaggerGrid className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+              {reviews.slice(0, 6).map((review) => (
+                <StaggerItem key={review.id}>
+                  <div className="luxury-card h-full rounded-3xl p-6 bg-surface-50 dark:bg-dark-card border border-silver-300/60 dark:border-dark-border flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
+                    <div>
+                      <div className="flex items-center gap-1 mb-4">
+                        {Array.from({ length: review.rating }).map((_, i) => (
+                          <Star
+                            key={i}
+                            className="w-4 h-4 fill-navy-900 text-navy-900 dark:fill-dark-primary dark:text-dark-primary"
+                          />
+                        ))}
+                      </div>
+                      <p className="text-navy-900 dark:text-dark-text text-sm sm:text-base leading-relaxed">
+                        "{review.comment}"
+                      </p>
                     </div>
-                    <p className="text-navy-900 dark:text-dark-text text-sm sm:text-base leading-relaxed">
-                      "{t(review.quote)}"
-                    </p>
+                    <div className="mt-6 pt-4 border-t border-silver-200 dark:border-dark-border flex items-center justify-between gap-2">
+                      <div>
+                        <div className="font-bold text-navy-900 dark:text-dark-text text-sm">
+                          {review.patientName}
+                        </div>
+                        <div className="text-xs text-steel-600 dark:text-dark-muted font-medium mt-0.5">
+                          {getServiceLabel(review.serviceSlug)}
+                        </div>
+                      </div>
+                      <span className="text-[11px] text-silver-500">
+                        {review.createdAt.slice(0, 10)}
+                      </span>
+                    </div>
                   </div>
-                  <div className="mt-6 pt-4 border-t border-silver-200 dark:border-dark-border">
-                    <div className="font-bold text-navy-900 dark:text-dark-text text-sm">
-                      {t(review.author)}
-                    </div>
-                    <div className="text-xs text-steel-600 dark:text-dark-muted font-medium mt-0.5">
-                      {t(review.serviceTag)}
-                    </div>
-                  </div>
+                </StaggerItem>
+              ))}
+            </StaggerGrid>
+          )}
+
+          {/* Write a Real Review Form */}
+          <RevealSection delay={0.05} className="mt-12 max-w-2xl mx-auto">
+            <form
+              onSubmit={handleReviewSubmit}
+              className="rounded-3xl bg-surface-50 dark:bg-dark-card border border-silver-300/80 dark:border-dark-border p-6 sm:p-8 space-y-4 shadow-xs"
+            >
+              <h3 className="text-lg font-extrabold text-navy-900 dark:text-dark-text">
+                {lang === 'ar' ? 'أضف تقييمك للعيادة' : 'Leave a Review'}
+              </h3>
+
+              {revError && (
+                <div className="rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-3 text-xs font-bold text-rose-700 dark:text-rose-200">
+                  {revError}
                 </div>
-              </StaggerItem>
-            ))}
-          </StaggerGrid>
+              )}
+
+              {revSuccess && (
+                <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3 flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-200">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>
+                    {lang === 'ar'
+                      ? 'شكرًا لك! تم نشر تقييمك بنجاح.'
+                      : 'Thank you! Your review has been published.'}
+                  </span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-navy-900 dark:text-dark-text mb-1">
+                    {lang === 'ar' ? 'الاسم *' : 'Your Name *'}
+                  </label>
+                  <input
+                    type="text"
+                    value={revName}
+                    onChange={(e) => setRevName(e.target.value)}
+                    placeholder={lang === 'ar' ? 'مثال: سارة أحمد' : 'e.g. Sara Ahmed'}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-silver-300 dark:border-dark-border bg-white dark:bg-dark-elevated text-sm text-navy-900 dark:text-dark-text"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-navy-900 dark:text-dark-text mb-1">
+                    {lang === 'ar' ? 'الخدمة (اختياري)' : 'Service (Optional)'}
+                  </label>
+                  <select
+                    value={revService}
+                    onChange={(e) => setRevService(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-silver-300 dark:border-dark-border bg-white dark:bg-dark-elevated text-sm text-navy-900 dark:text-dark-text"
+                  >
+                    <option value="">{lang === 'ar' ? 'اختر الخدمة...' : 'Select service...'}</option>
+                    {services
+                      .filter((s) => s.visible)
+                      .map((s) => (
+                        <option key={s.slug} value={s.slug}>
+                          {t(s.title)}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <span className="block text-xs font-bold text-navy-900 dark:text-dark-text mb-1.5">
+                  {lang === 'ar' ? 'التقييم' : 'Rating'}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setRevRating(star)}
+                      aria-label={`${star} stars`}
+                      className="p-1 cursor-pointer transition-transform hover:scale-110"
+                    >
+                      <Star
+                        className={`w-6 h-6 ${
+                          star <= revRating
+                            ? 'fill-navy-900 text-navy-900 dark:fill-dark-primary dark:text-dark-primary'
+                            : 'text-silver-400 dark:text-dark-border'
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-navy-900 dark:text-dark-text mb-1">
+                  {lang === 'ar' ? 'رأيك في الزيارة *' : 'Your Review *'}
+                </label>
+                <textarea
+                  rows={3}
+                  value={revComment}
+                  onChange={(e) => setRevComment(e.target.value)}
+                  placeholder={
+                    lang === 'ar'
+                      ? 'اكتب تجربتك مع د. محمد باسم وفريق العيادة...'
+                      : 'Share your experience with Dr. Mohamed Bassem...'
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-silver-300 dark:border-dark-border bg-white dark:bg-dark-elevated text-sm text-navy-900 dark:text-dark-text"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={revSending}
+                className="luxury-btn inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text text-sm font-bold hover:bg-steel-600 cursor-pointer disabled:opacity-60"
+              >
+                {revSending && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>{lang === 'ar' ? 'نشر التقييم' : 'Submit Review'}</span>
+              </button>
+            </form>
+          </RevealSection>
         </div>
       </section>
 

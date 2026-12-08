@@ -7,6 +7,7 @@ import {
   EditableSiteContent,
   ManagedService,
   PatientRecord,
+  PatientReview,
   WorkSchedule,
 } from '../types/clinic';
 import { GalleryItem } from '../data/gallery';
@@ -454,4 +455,55 @@ export async function syncActivityLogToSupabase(entry: ActivityLogEntry) {
     action_ar: entry.action.ar,
     action_en: entry.action.en,
   });
+}
+
+function mapReviewRow(r: Record<string, unknown>): PatientReview {
+  return {
+    id: String(r.id),
+    patientName: String(r.patient_name ?? ''),
+    serviceSlug: r.service_slug ? String(r.service_slug) : undefined,
+    rating: Number(r.rating ?? 5),
+    comment: String(r.comment ?? ''),
+    approved: Boolean(r.approved ?? true),
+    createdAt: String(r.created_at ?? new Date().toISOString()),
+  };
+}
+
+export async function fetchReviewsFromSupabase(): Promise<PatientReview[]> {
+  if (!isSupabaseConfigured || !supabase) return [];
+  const { data, error } = await supabase
+    .from('reviews')
+    .select('*')
+    .eq('approved', true)
+    .order('created_at', { ascending: false });
+
+  if (error || !data) return [];
+  return data.map((r) => mapReviewRow(r as Record<string, unknown>));
+}
+
+export async function submitReviewToSupabase(payload: {
+  patientName: string;
+  serviceSlug?: string;
+  rating: number;
+  comment: string;
+}): Promise<{ ok: true; data: PatientReview } | { ok: false; error: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, error: 'SUPABASE_NOT_CONFIGURED' };
+  }
+  const { data, error } = await supabase
+    .from('reviews')
+    .insert({
+      patient_name: payload.patientName.trim(),
+      service_slug: payload.serviceSlug || null,
+      rating: payload.rating,
+      comment: payload.comment.trim(),
+      approved: true,
+    })
+    .select()
+    .single();
+
+  if (error || !data) {
+    return { ok: false, error: error?.message || 'REVIEW_INSERT_FAILED' };
+  }
+  return { ok: true, data: mapReviewRow(data as Record<string, unknown>) };
 }

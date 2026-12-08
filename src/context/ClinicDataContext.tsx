@@ -11,11 +11,13 @@ import {
   deleteGalleryItemFromSupabase,
   deleteServiceFromSupabase,
   fetchContactMessagesFromSupabase,
+  fetchReviewsFromSupabase,
   fetchSupabaseClinicData,
   markAdminNotificationReadInSupabase,
   markAllAdminNotificationsReadInSupabase,
   markContactMessageReadInSupabase,
   replyContactMessageInSupabase,
+  submitReviewToSupabase,
   syncActivityLogToSupabase,
   syncAdminNotificationToSupabase,
   syncAppointmentToSupabase,
@@ -34,6 +36,7 @@ import {
   ManagedService,
   PatientNotification,
   PatientRecord,
+  PatientReview,
   StaffRole,
   StaffUser,
   WorkSchedule,
@@ -372,6 +375,14 @@ interface ClinicDataContextValue extends PersistedClinicState {
   markContactMessageRead: (id: string, read?: boolean) => Promise<void>;
   replyContactMessage: (id: string, reply: string) => Promise<{ ok: boolean; error?: string }>;
   deleteContactMessage: (id: string) => Promise<{ ok: boolean; error?: string }>;
+  reviews: PatientReview[];
+  reviewsLoading: boolean;
+  submitReview: (payload: {
+    patientName: string;
+    serviceSlug?: string;
+    rating: number;
+    comment: string;
+  }) => Promise<{ ok: boolean; error?: string }>;
   resetDemoData: () => void;
 }
 
@@ -382,6 +393,8 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
   const [contactMessagesLoading, setContactMessagesLoading] = useState(false);
   const [contactMessagesError, setContactMessagesError] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<PatientReview[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
 
   useEffect(() => {
     try {
@@ -950,6 +963,45 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     return res;
   };
 
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    let active = true;
+    setReviewsLoading(true);
+    fetchReviewsFromSupabase().then((list) => {
+      if (active) {
+        setReviews(list);
+        setReviewsLoading(false);
+      }
+    });
+
+    const revChannel = supabase
+      .channel('public-reviews-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'reviews' },
+        () => {
+          void fetchReviewsFromSupabase().then((list) => {
+            if (active) setReviews(list);
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      active = false;
+      void supabase?.removeChannel(revChannel);
+    };
+  }, []);
+
+  const submitReview: ClinicDataContextValue['submitReview'] = async (payload) => {
+    const res = await submitReviewToSupabase(payload);
+    if (res.ok) {
+      setReviews((prev) => [res.data, ...prev.filter((r) => r.id !== res.data.id)]);
+      return { ok: true };
+    }
+    return { ok: false, error: res.error };
+  };
+
   const toggleStaffActive = (id: string, actor?: { name: string; role: StaffRole }) => {
     setState((prev) => ({
       ...prev,
@@ -1052,6 +1104,9 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         markContactMessageRead,
         replyContactMessage,
         deleteContactMessage,
+        reviews,
+        reviewsLoading,
+        submitReview,
         resetDemoData,
       }}
     >
