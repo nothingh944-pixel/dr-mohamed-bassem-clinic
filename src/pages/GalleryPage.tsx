@@ -22,7 +22,9 @@ export const GalleryPage: React.FC = () => {
         : 'Cases Gallery | Dr. Mohamed Bassem Clinic';
   }, [lang]);
 
-  const visibleItems = content.gallery.filter((item) => item.visible !== false);
+  const visibleItems = content.gallery.filter(
+    (item) => item.status === 'published' && item.visible !== false
+  );
   const filteredItems =
     activeCategory === 'all'
       ? visibleItems
@@ -105,19 +107,15 @@ export const GalleryPage: React.FC = () => {
             </p>
           </div>
         ) : (
-          <motion.div
-            layout={!shouldReduce}
-            className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <AnimatePresence mode="popLayout">
               {filteredItems.map((item, idx) => (
                 <motion.article
                   key={item.id}
-                  layout={!shouldReduce}
-                  initial={shouldReduce ? false : { opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={shouldReduce ? undefined : { opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.35, ease: LUXURY_EASE }}
+                  initial={shouldReduce ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={shouldReduce ? undefined : { opacity: 0, scale: 0.97 }}
+                  transition={{ duration: 0.28, ease: LUXURY_EASE }}
                   className="group flex flex-col justify-between rounded-3xl overflow-hidden bg-white dark:bg-dark-card border border-silver-300/70 dark:border-dark-border border-t-4 border-t-navy-900 dark:border-t-dark-primary shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                 >
                   <div>
@@ -181,7 +179,7 @@ export const GalleryPage: React.FC = () => {
                 </motion.article>
               ))}
             </AnimatePresence>
-          </motion.div>
+          </div>
         )}
       </div>
 

@@ -45,7 +45,9 @@ export const HomePage: React.FC = () => {
   }, [lang]);
 
   const featuredServices = services.filter((s) => s.visible && s.featured);
-  const previewGallery = content.gallery.filter((g) => g.visible !== false).slice(0, 3);
+  const previewGallery = content.gallery
+    .filter((g) => g.status === 'published' && g.visible !== false)
+    .slice(0, 3);
 
   const featureIcons = {
     shieldCheck: ShieldCheck,

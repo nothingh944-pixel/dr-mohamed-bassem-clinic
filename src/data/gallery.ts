@@ -15,6 +15,8 @@ export type GalleryCategory =
   | 'implants'
   | 'restoration';
 
+export type GalleryStatus = 'published' | 'draft';
+
 export interface GalleryItem {
   id: string;
   category: Exclude<GalleryCategory, 'all'>;
@@ -26,6 +28,7 @@ export interface GalleryItem {
   imageUrl: string;
   beforeImageUrl?: string;
   isBeforeAfter?: boolean;
+  status: GalleryStatus;
   visible: boolean;
 }
 
@@ -66,6 +69,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     imageUrl: whiteningImg,
     beforeImageUrl: whiteningImg,
     isBeforeAfter: true,
+    status: 'published',
     visible: true,
   },
   {
@@ -85,6 +89,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     imageUrl: orthodonticsImg,
     beforeImageUrl: orthodonticsImg,
     isBeforeAfter: true,
+    status: 'published',
     visible: true,
   },
   {
@@ -102,7 +107,9 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     duration: { ar: 'زيارتان', en: '2 Visits' },
     badge: { ar: 'تجميل الأسنان • توضيحي', en: 'Cosmetic • Sample' },
     imageUrl: cosmeticImg,
+    beforeImageUrl: cosmeticImg,
     isBeforeAfter: false,
+    status: 'published',
     visible: true,
   },
   {
@@ -122,6 +129,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     imageUrl: veneersImg,
     beforeImageUrl: veneersImg,
     isBeforeAfter: true,
+    status: 'published',
     visible: true,
   },
   {
@@ -139,7 +147,9 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     duration: { ar: 'خطة مرحلية', en: 'Staged Plan' },
     badge: { ar: 'زراعة الأسنان • توضيحي', en: 'Implants • Sample' },
     imageUrl: implantsImg,
+    beforeImageUrl: implantsImg,
     isBeforeAfter: false,
+    status: 'published',
     visible: true,
   },
   {
@@ -159,6 +169,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     imageUrl: restorationImg,
     beforeImageUrl: restorationImg,
     isBeforeAfter: true,
+    status: 'published',
     visible: true,
   },
 ];

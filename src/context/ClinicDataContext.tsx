@@ -17,7 +17,7 @@ import {
 } from '../types/clinic';
 import { DEMO_STAFF_ACCOUNTS } from './AuthContext';
 
-const DATA_STORAGE_KEY = 'dr_bassem_clinic_data_v3';
+const DATA_STORAGE_KEY = 'dr_bassem_clinic_data_v4';
 
 function offsetDateISO(days: number): string {
   const d = new Date();
@@ -322,6 +322,21 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       // ignore
     }
   }, [state]);
+
+  // Cross-tab synchronization: updates in /admin/gallery reflect immediately in /gallery tabs
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === DATA_STORAGE_KEY && e.newValue) {
+        try {
+          setState(JSON.parse(e.newValue) as PersistedClinicState);
+        } catch {
+          // ignore
+        }
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const appendLog = (
     prevLog: ActivityLogEntry[],
