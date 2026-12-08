@@ -25,6 +25,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminLayout } from './pages/admin/AdminLayout';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminNotificationsPage } from './pages/admin/AdminNotificationsPage';
 import { AdminBookingsPage } from './pages/admin/AdminBookingsPage';
 import { AdminPatientsPage } from './pages/admin/AdminPatientsPage';
 import { AdminServicesPage } from './pages/admin/AdminServicesPage';
@@ -67,6 +68,14 @@ const AnimatedRoutes: React.FC = () => {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboardPage />} />
+          <Route
+            path="notifications"
+            element={
+              <PermissionGuard permission="manage_bookings">
+                <AdminNotificationsPage />
+              </PermissionGuard>
+            }
+          />
           <Route
             path="bookings"
             element={

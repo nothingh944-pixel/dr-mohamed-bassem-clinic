@@ -3,7 +3,8 @@ import { CLINIC_CONFIG, BilingualText } from '../config/clinic';
 import { DENTAL_SERVICES } from '../data/services';
 import { GALLERY_ITEMS, GalleryItem } from '../data/gallery';
 import { DOCTOR_PROFILE, GENERAL_FAQS, SAMPLE_TESTIMONIALS } from '../data/homeData';
-import { isSupabaseConfigured } from '../lib/supabase';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { playNotificationChime } from '../lib/notificationSound';
 import {
   deleteGalleryItemFromSupabase,
   deleteServiceFromSupabase,
@@ -16,6 +17,7 @@ import {
 } from '../lib/supabaseSync';
 import {
   ActivityLogEntry,
+  AdminNotification,
   Appointment,
   AppointmentStatus,
   EditableSiteContent,
@@ -28,7 +30,7 @@ import {
 } from '../types/clinic';
 import { DEMO_STAFF_ACCOUNTS } from './AuthContext';
 
-const DATA_STORAGE_KEY = 'dr_bassem_clinic_data_v4';
+const DATA_STORAGE_KEY = 'dr_bassem_clinic_data_v5';
 
 function offsetDateISO(days: number): string {
   const d = new Date();
@@ -239,12 +241,41 @@ const INITIAL_ACTIVITY: ActivityLogEntry[] = [
   },
 ];
 
+const INITIAL_ADMIN_NOTIFICATIONS: AdminNotification[] = [
+  {
+    id: 'adm-n1',
+    appointmentId: 'apt-102',
+    patientName: 'سارة علي (مريض تجريبي)',
+    phone: '+201012223334',
+    serviceSlug: 'cosmetic-dentistry',
+    appointmentDate: offsetDateISO(0),
+    appointmentTime: '03:00 PM',
+    submittedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+    read: false,
+    isDemo: true,
+  },
+  {
+    id: 'adm-n2',
+    appointmentId: 'apt-104',
+    patientName: 'كريم حسن (مريض تجريبي)',
+    phone: '+201098765432',
+    serviceSlug: 'root-canal',
+    appointmentDate: offsetDateISO(1),
+    appointmentTime: '05:00 PM',
+    submittedAt: new Date(Date.now() - 5 * 3600 * 1000).toISOString(),
+    read: true,
+    isDemo: true,
+  },
+];
+
 interface PersistedClinicState {
   appointments: Appointment[];
   patients: PatientRecord[];
   services: ManagedService[];
   schedule: WorkSchedule;
   notifications: PatientNotification[];
+  adminNotifications: AdminNotification[];
+  adminSoundEnabled: boolean;
   content: EditableSiteContent;
   staffUsers: StaffUser[];
   activityLog: ActivityLogEntry[];
@@ -263,6 +294,8 @@ function loadInitialState(): PersistedClinicState {
     services: INITIAL_SERVICES,
     schedule: INITIAL_SCHEDULE,
     notifications: INITIAL_NOTIFICATIONS,
+    adminNotifications: INITIAL_ADMIN_NOTIFICATIONS,
+    adminSoundEnabled: true,
     content: INITIAL_CONTENT,
     staffUsers: DEMO_STAFF_ACCOUNTS,
     activityLog: INITIAL_ACTIVITY,
@@ -311,6 +344,10 @@ interface ClinicDataContextValue extends PersistedClinicState {
   deleteGalleryItem: (id: string, actor?: { name: string; role: StaffRole }) => void;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: (emailOrPhone: string) => void;
+  markAdminNotificationRead: (id: string) => void;
+  markAllAdminNotificationsRead: () => void;
+  deleteAdminNotification: (id: string) => void;
+  toggleAdminSound: () => void;
   toggleStaffActive: (id: string, actor?: { name: string; role: StaffRole }) => void;
   updateStaffRole: (id: string, role: StaffRole, actor?: { name: string; role: StaffRole }) => void;
   updateStaffEmail: (id: string, newEmail: string, actor?: { name: string; role: StaffRole }) => void;
@@ -452,10 +489,26 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       read: false,
       createdAt: offsetDateISO(0),
     };
+    const adminNotif: AdminNotification = {
+      id: `adm-${Date.now()}`,
+      appointmentId: created.id,
+      patientName: apt.patientName,
+      phone: apt.phone,
+      serviceSlug: apt.serviceSlug,
+      appointmentDate: apt.date,
+      appointmentTime: apt.time,
+      submittedAt: new Date().toISOString(),
+      read: false,
+      isDemo: !isSupabaseConfigured,
+    };
+    if (state.adminSoundEnabled) {
+      playNotificationChime();
+    }
     setState((prev) => ({
       ...prev,
       appointments: [created, ...prev.appointments],
       notifications: [notif, ...prev.notifications],
+      adminNotifications: [adminNotif, ...prev.adminNotifications],
       activityLog: appendLog(prev.activityLog, actor, {
         ar: `إضافة حجز جديد للمريض ${apt.patientName}`,
         en: `Added booking for ${apt.patientName}`,
@@ -661,6 +714,87 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }));
   };
 
+  const markAdminNotificationRead = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      adminNotifications: prev.adminNotifications.map((n) =>
+        n.id === id ? { ...n, read: true } : n
+      ),
+    }));
+  };
+
+  const markAllAdminNotificationsRead = () => {
+    setState((prev) => ({
+      ...prev,
+      adminNotifications: prev.adminNotifications.map((n) => ({ ...n, read: true })),
+    }));
+  };
+
+  const deleteAdminNotification = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      adminNotifications: prev.adminNotifications.filter((n) => n.id !== id),
+    }));
+  };
+
+  const toggleAdminSound = () => {
+    setState((prev) => ({
+      ...prev,
+      adminSoundEnabled: !prev.adminSoundEnabled,
+    }));
+  };
+
+  // Real-time cross-device booking notifications via Supabase Realtime (when enabled)
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    const channel = supabase
+      .channel('admin-appointments-realtime')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'appointments' },
+        (payload) => {
+          const r = payload.new as {
+            id: string;
+            patient_name: string;
+            phone: string;
+            service_slug: string;
+            date: string;
+            time: string;
+            created_at?: string;
+          };
+          setState((prev) => {
+            if (prev.adminNotifications.some((n) => n.appointmentId === r.id)) {
+              return prev;
+            }
+            if (prev.adminSoundEnabled) {
+              playNotificationChime();
+            }
+            const incoming: AdminNotification = {
+              id: `adm-rt-${r.id}`,
+              appointmentId: r.id,
+              patientName: r.patient_name,
+              phone: r.phone,
+              serviceSlug: r.service_slug,
+              appointmentDate: r.date,
+              appointmentTime: r.time,
+              submittedAt: r.created_at ?? new Date().toISOString(),
+              read: false,
+              isDemo: false,
+            };
+            return {
+              ...prev,
+              adminNotifications: [incoming, ...prev.adminNotifications],
+            };
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      void supabase?.removeChannel(channel);
+    };
+  }, []);
+
   const toggleStaffActive = (id: string, actor?: { name: string; role: StaffRole }) => {
     setState((prev) => ({
       ...prev,
@@ -720,6 +854,8 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       services: INITIAL_SERVICES,
       schedule: INITIAL_SCHEDULE,
       notifications: INITIAL_NOTIFICATIONS,
+      adminNotifications: INITIAL_ADMIN_NOTIFICATIONS,
+      adminSoundEnabled: true,
       content: INITIAL_CONTENT,
       staffUsers: DEMO_STAFF_ACCOUNTS,
       activityLog: INITIAL_ACTIVITY,
@@ -746,6 +882,10 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         deleteGalleryItem,
         markNotificationRead,
         markAllNotificationsRead,
+        markAdminNotificationRead,
+        markAllAdminNotificationsRead,
+        deleteAdminNotification,
+        toggleAdminSound,
         toggleStaffActive,
         updateStaffRole,
         updateStaffEmail,

@@ -75,6 +75,19 @@ export interface PatientNotification {
   createdAt: string;
 }
 
+export interface AdminNotification {
+  id: string;
+  appointmentId: string;
+  patientName: string;
+  phone: string;
+  serviceSlug: string;
+  appointmentDate: string;
+  appointmentTime: string;
+  submittedAt: string; // ISO timestamp of request creation
+  read: boolean;
+  isDemo?: boolean;
+}
+
 export type StaffRole = 'admin' | 'doctor' | 'receptionist' | 'content_manager';
 
 export type StaffPermission =

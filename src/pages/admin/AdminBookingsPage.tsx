@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Calendar,
   Check,
@@ -25,6 +26,7 @@ export const AdminBookingsPage: React.FC = () => {
   const [viewMode, setViewMode] = useState<'list' | 'daily' | 'weekly' | 'monthly'>('list');
 
   const [detailApt, setDetailApt] = useState<Appointment | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [manualOpen, setManualOpen] = useState(false);
   const [mName, setMName] = useState('');
   const [mPhone, setMPhone] = useState('');
@@ -36,6 +38,16 @@ export const AdminBookingsPage: React.FC = () => {
   useEffect(() => {
     document.title = lang === 'ar' ? 'إدارة الحجوزات | الإدارة' : 'Bookings | Admin';
   }, [lang]);
+
+  useEffect(() => {
+    const highlightId = searchParams.get('highlight');
+    if (highlightId) {
+      const found = appointments.find((a) => a.id === highlightId);
+      if (found) {
+        setDetailApt(found);
+      }
+    }
+  }, [searchParams, appointments]);
 
   const actor = adminUser
     ? { name: t(adminUser.name), role: adminUser.role }
@@ -311,7 +323,13 @@ export const AdminBookingsPage: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={() => setDetailApt(null)}
+              onClick={() => {
+                setDetailApt(null);
+                if (searchParams.get('highlight')) {
+                  searchParams.delete('highlight');
+                  setSearchParams(searchParams, { replace: true });
+                }
+              }}
               className="w-full py-2.5 rounded-xl bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text font-bold text-xs cursor-pointer"
             >
               {lang === 'ar' ? 'إغلاق' : 'Close'}

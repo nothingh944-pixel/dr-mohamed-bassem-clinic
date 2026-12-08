@@ -1,9 +1,11 @@
-﻿import React, { useState } from 'react';
-import { Link, NavLink, Navigate, Outlet } from 'react-router-dom';
+﻿import React, { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
+  Bell,
   BriefcaseMedical,
   CalendarDays,
+  CheckCheck,
   Clock,
   ExternalLink,
   FileEdit,
@@ -15,10 +17,13 @@ import {
   Settings,
   Shield,
   Users,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { useClinicData } from '../../context/ClinicDataContext';
 import { StaffPermission } from '../../types/clinic';
 import { ClinicLogo } from '../../components/DentalVisuals';
 import { ThemeToggle } from '../../components/ThemeToggle';
@@ -38,6 +43,12 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     icon: LayoutDashboard,
     label: { ar: 'لوحة المؤشرات', en: 'Dashboard' },
     permission: 'view_dashboard',
+  },
+  {
+    to: '/admin/notifications',
+    icon: Bell,
+    label: { ar: 'الإشعارات', en: 'Notifications' },
+    permission: 'manage_bookings',
   },
   {
     to: '/admin/bookings',
@@ -98,16 +109,64 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
 export const AdminLayout: React.FC = () => {
   const { lang, toggleLang, t } = useLanguage();
   const { adminUser, logoutAdmin, hasPermission } = useAuth();
+  const {
+    adminNotifications,
+    adminSoundEnabled,
+    services,
+    markAdminNotificationRead,
+    markAllAdminNotificationsRead,
+    toggleAdminSound,
+  } = useClinicData();
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [bellOpen, setBellOpen] = useState(false);
+  const bellRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (bellRef.current && !bellRef.current.contains(e.target as Node)) {
+        setBellOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
 
   if (!adminUser) {
     return <Navigate to="/admin/login" replace />;
   }
 
   const permittedItems = ADMIN_NAV_ITEMS.filter((item) => hasPermission(item.permission));
+  const unreadCount = adminNotifications.filter((n) => !n.read).length;
+
+  const getServiceTitle = (slug: string) => {
+    const s = services.find((x) => x.slug === slug);
+    return s ? t(s.title) : slug;
+  };
+
+  const formatTimestamp = (iso: string) => {
+    try {
+      const d = new Date(iso);
+      return d.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return iso;
+    }
+  };
+
+  const handleOpenNotification = (notifId: string, appointmentId: string) => {
+    markAdminNotificationRead(notifId);
+    setBellOpen(false);
+    navigate(`/admin/bookings?highlight=${encodeURIComponent(appointmentId)}`);
+  };
 
   const SidebarContent = (
-    <div className="flex flex-col h-full justify-between p-4 bg-navy-900 dark:bg-dark-card text-white border-e border-silver-400/20 dark:border-dark-border">
+    <div className="flex flex-col h-full justify-between p-4 bg-navy-900 dark:bg-dark-card text-white border-e border-silver-400/20 dark:border-dark-border overflow-y-auto">
       <div>
         <div className="flex items-center justify-between pb-4 mb-4 border-b border-silver-400/20 dark:border-dark-border">
           <div className="flex items-center gap-2.5">
@@ -133,6 +192,7 @@ export const AdminLayout: React.FC = () => {
         <nav className="space-y-1">
           {permittedItems.map((item) => {
             const Icon = item.icon;
+            const isNotif = item.to === '/admin/notifications';
             return (
               <NavLink
                 key={item.to}
@@ -140,22 +200,29 @@ export const AdminLayout: React.FC = () => {
                 end={item.end}
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                  `flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                     isActive
                       ? 'bg-white dark:bg-dark-primary text-navy-900 dark:text-dark-text shadow-sm'
                       : 'text-silver-300 dark:text-dark-muted hover:bg-white/10 dark:hover:bg-dark-elevated hover:text-white'
                   }`
                 }
               >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{t(item.label)}</span>
+                <span className="flex items-center gap-3">
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span>{t(item.label)}</span>
+                </span>
+                {isNotif && unreadCount > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">
+                    {unreadCount}
+                  </span>
+                )}
               </NavLink>
             );
           })}
         </nav>
       </div>
 
-      <div className="pt-4 border-t border-silver-400/20 dark:border-dark-border space-y-2">
+      <div className="pt-4 mt-4 border-t border-silver-400/20 dark:border-dark-border space-y-2">
         <Link
           to="/"
           className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/10 dark:bg-dark-elevated text-xs font-bold text-silver-200 hover:bg-white/20 transition-colors"
@@ -211,7 +278,117 @@ export const AdminLayout: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-surface-50 dark:bg-dark-elevated border border-silver-300 dark:border-dark-border text-xs font-bold text-steel-600 dark:text-dark-primary">
+            {/* Admin Notification Bell + Dropdown */}
+            {hasPermission('manage_bookings') && (
+              <div className="relative" ref={bellRef}>
+                <button
+                  type="button"
+                  onClick={() => setBellOpen((o) => !o)}
+                  aria-label={lang === 'ar' ? 'إشعارات الحجوزات' : 'Booking notifications'}
+                  aria-expanded={bellOpen}
+                  className="relative p-2 rounded-xl border border-silver-300 dark:border-dark-border bg-white dark:bg-dark-elevated text-navy-900 dark:text-dark-text hover:bg-surface-50 dark:hover:bg-dark-card transition-colors cursor-pointer"
+                >
+                  <Bell className="w-4 h-4" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1.5 -end-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-dark-card">
+                      {unreadCount}
+                    </span>
+                  )}
+                </button>
+
+                {bellOpen && (
+                  <div className="absolute end-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white dark:bg-dark-card border border-silver-300 dark:border-dark-border shadow-2xl z-50 overflow-hidden">
+                    <div className="px-4 py-3 border-b border-silver-200 dark:border-dark-border flex items-center justify-between gap-2 bg-surface-50 dark:bg-dark-elevated">
+                      <span className="text-xs font-extrabold text-navy-900 dark:text-dark-text">
+                        {lang === 'ar'
+                          ? `إشعارات الحجوزات (${unreadCount} جديد)`
+                          : `Booking Alerts (${unreadCount} new)`}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={toggleAdminSound}
+                          title={
+                            adminSoundEnabled
+                              ? lang === 'ar'
+                                ? 'إيقاف صوت التنبيه'
+                                : 'Mute alert sound'
+                              : lang === 'ar'
+                                ? 'تشغيل صوت التنبيه'
+                                : 'Enable alert sound'
+                          }
+                          className="p-1.5 rounded-lg border border-silver-300 dark:border-dark-border text-steel-600 dark:text-dark-silver hover:bg-white dark:hover:bg-dark-card cursor-pointer"
+                        >
+                          {adminSoundEnabled ? (
+                            <Volume2 className="w-3.5 h-3.5 text-navy-900 dark:text-dark-text" />
+                          ) : (
+                            <VolumeX className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                        {unreadCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={markAllAdminNotificationsRead}
+                            title={lang === 'ar' ? 'تحديد الكل كمقروء' : 'Mark all read'}
+                            className="p-1.5 rounded-lg border border-silver-300 dark:border-dark-border text-navy-900 dark:text-dark-text hover:bg-white dark:hover:bg-dark-card cursor-pointer"
+                          >
+                            <CheckCheck className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="max-h-80 overflow-y-auto divide-y divide-silver-200/70 dark:divide-dark-border">
+                      {adminNotifications.length === 0 ? (
+                        <div className="p-6 text-center text-xs text-steel-600 dark:text-dark-muted">
+                          {lang === 'ar' ? 'لا توجد إشعارات حاليًا.' : 'No notifications yet.'}
+                        </div>
+                      ) : (
+                        adminNotifications.slice(0, 6).map((n) => (
+                          <button
+                            key={n.id}
+                            type="button"
+                            onClick={() => handleOpenNotification(n.id, n.appointmentId)}
+                            className={`w-full text-start p-3.5 hover:bg-surface-50 dark:hover:bg-dark-elevated transition-colors cursor-pointer ${
+                              !n.read ? 'bg-surface-50/70 dark:bg-dark-elevated/60' : ''
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-extrabold text-navy-900 dark:text-dark-text flex items-center gap-1.5">
+                                {!n.read && (
+                                  <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+                                )}
+                                {n.patientName}
+                              </span>
+                              <span className="text-[10px] text-steel-600 dark:text-dark-muted">
+                                {formatTimestamp(n.submittedAt)}
+                              </span>
+                            </div>
+                            <div className="mt-1 text-[11px] text-steel-600 dark:text-dark-muted">
+                              {getServiceTitle(n.serviceSlug)} •{' '}
+                              <span dir="ltr">{n.phone}</span>
+                            </div>
+                            <div className="mt-0.5 text-[11px] font-semibold text-navy-900 dark:text-dark-silver">
+                              {n.appointmentDate} • <span dir="ltr">{n.appointmentTime}</span>
+                            </div>
+                          </button>
+                        ))
+                      )}
+                    </div>
+
+                    <Link
+                      to="/admin/notifications"
+                      onClick={() => setBellOpen(false)}
+                      className="block text-center py-2.5 text-xs font-bold text-navy-900 dark:text-dark-text bg-surface-50 dark:bg-dark-elevated border-t border-silver-200 dark:border-dark-border hover:underline"
+                    >
+                      {lang === 'ar' ? 'عرض جميع الإشعارات' : 'View All Notifications'}
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-surface-50 dark:bg-dark-elevated border border-silver-300 dark:border-dark-border text-xs font-bold text-steel-600 dark:text-dark-silver">
               {adminUser.role.toUpperCase()}
             </span>
             <ThemeToggle variant="surface" />
@@ -220,7 +397,7 @@ export const AdminLayout: React.FC = () => {
               onClick={toggleLang}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-silver-300 dark:border-dark-border bg-white dark:bg-dark-elevated text-xs font-bold text-navy-900 dark:text-dark-text cursor-pointer"
             >
-              <Globe className="w-3.5 h-3.5 text-steel-600 dark:text-dark-primary" />
+              <Globe className="w-3.5 h-3.5 text-steel-600 dark:text-dark-silver" />
               <span>{lang === 'ar' ? 'EN' : 'عربي'}</span>
             </button>
           </div>
