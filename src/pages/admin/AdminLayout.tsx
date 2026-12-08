@@ -8,6 +8,7 @@ import {
   ExternalLink,
   FileEdit,
   Globe,
+  Images,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -66,6 +67,12 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     to: '/admin/content',
     icon: FileEdit,
     label: { ar: 'محتوى الموقع', en: 'Site Content' },
+    permission: 'manage_content',
+  },
+  {
+    to: '/admin/gallery',
+    icon: Images,
+    label: { ar: 'معرض الحالات', en: 'Cases Gallery' },
     permission: 'manage_content',
   },
   {

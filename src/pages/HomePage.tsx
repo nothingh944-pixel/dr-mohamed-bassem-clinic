@@ -18,7 +18,6 @@ import { useClinicData } from '../context/ClinicDataContext';
 import { CLINIC_FEATURES } from '../data/homeData';
 import {
   DoctorPortraitVisual,
-  GalleryVisual,
   HeroClinicVisual,
 } from '../components/DentalVisuals';
 import { SectionHeader } from '../components/SectionHeader';
@@ -46,7 +45,7 @@ export const HomePage: React.FC = () => {
   }, [lang]);
 
   const featuredServices = services.filter((s) => s.visible && s.featured);
-  const previewGallery = content.gallery.slice(0, 3);
+  const previewGallery = content.gallery.filter((g) => g.visible !== false).slice(0, 3);
 
   const featureIcons = {
     shieldCheck: ShieldCheck,
@@ -284,7 +283,14 @@ export const HomePage: React.FC = () => {
             {previewGallery.map((item) => (
               <StaggerItem key={item.id}>
                 <div className="group h-full rounded-3xl overflow-hidden bg-white dark:bg-dark-card border border-silver-300/60 dark:border-dark-border shadow-xs hover:shadow-xl transition-all duration-300">
-                  <GalleryVisual variant={item.visual} isBeforeAfter={item.isBeforeAfter} />
+                  <div className="h-56 overflow-hidden bg-navy-950">
+                    <img
+                      src={item.imageUrl}
+                      alt={t(item.title)}
+                      loading="lazy"
+                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                    />
+                  </div>
                   <div className="p-5">
                     <span className="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-surface-50 dark:bg-dark-elevated border border-silver-300 dark:border-dark-border text-steel-600 dark:text-dark-silver mb-2">
                       {t(item.badge)}

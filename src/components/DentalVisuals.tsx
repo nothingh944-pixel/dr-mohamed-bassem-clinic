@@ -12,7 +12,6 @@ import {
   Sun,
 } from 'lucide-react';
 import { ServiceIconKey } from '../data/services';
-import { GalleryVisualVariant } from '../data/gallery';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { LUXURY_EASE } from './MotionPrimitives';
@@ -216,125 +215,6 @@ export const ServiceHeroVisual: React.FC<{
         </div>
         <span className="text-lg font-bold tracking-tight">{title}</span>
       </div>
-    </div>
-  );
-};
-
-export const GalleryVisual: React.FC<{
-  variant: GalleryVisualVariant;
-  isBeforeAfter?: boolean;
-}> = ({ variant, isBeforeAfter }) => {
-  const { lang } = useLanguage();
-  const { isDark } = useTheme();
-
-  if (isBeforeAfter) {
-    const isWhitening = variant === 'before-after-shade';
-    const isAlign = variant === 'before-after-alignment';
-    return (
-      <div className="relative w-full h-56 bg-surface-50 dark:bg-dark-elevated grid grid-cols-2 overflow-hidden">
-        <div className="relative flex flex-col items-center justify-center bg-gradient-to-b from-silver-200/70 to-surface-50 dark:from-dark-section dark:to-dark-card p-4 border-e border-white dark:border-dark-border">
-          <span className="absolute top-3 start-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-steel-600 dark:bg-dark-elevated text-white dark:text-dark-text border border-transparent dark:border-dark-border z-10">
-            {lang === 'ar' ? 'قبل (توضيحي)' : 'Before (Sample)'}
-          </span>
-          <svg
-            viewBox="0 0 120 80"
-            className="w-28 h-20 transition-transform duration-500 ease-out group-hover:scale-105"
-          >
-            <rect
-              x="10"
-              y="22"
-              width="100"
-              height="36"
-              rx="18"
-              fill={isWhitening ? '#d8ccb2' : isDark ? '#24384D' : '#e2e8f0'}
-              stroke={isDark ? '#52677D' : '#AAB7C4'}
-              strokeWidth="2"
-            />
-            {[24, 42, 60, 78, 96].map((x, idx) => (
-              <rect
-                key={x}
-                x={x - 7}
-                y={isAlign && idx % 2 === 1 ? 26 : 29}
-                width="14"
-                height="22"
-                rx="4"
-                transform={isAlign && idx === 2 ? 'rotate(8 60 40)' : undefined}
-                fill={isWhitening ? '#dfd2b5' : isDark ? '#B8C4D0' : '#F5F7FA'}
-                stroke="#8F9EAD"
-                strokeWidth="1.2"
-              />
-            ))}
-          </svg>
-        </div>
-        <div className="relative flex flex-col items-center justify-center bg-gradient-to-b from-surface-50 to-white dark:from-dark-card dark:to-dark-elevated p-4">
-          <span className="absolute top-3 end-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-navy-900 dark:bg-dark-primary text-white dark:text-dark-text z-10">
-            {lang === 'ar' ? 'بعد (توضيحي)' : 'After (Sample)'}
-          </span>
-          <svg
-            viewBox="0 0 120 80"
-            className="w-28 h-20 transition-transform duration-500 ease-out group-hover:scale-105"
-          >
-            <rect
-              x="10"
-              y="22"
-              width="100"
-              height="36"
-              rx="18"
-              fill={isDark ? '#1B2D40' : '#ffffff'}
-              stroke="#B8C4D0"
-              strokeWidth="2"
-            />
-            {[24, 42, 60, 78, 96].map((x) => (
-              <rect
-                key={x}
-                x={x - 7}
-                y="29"
-                width="14"
-                height="22"
-                rx="4"
-                fill="#F2F5F8"
-                stroke="#B8C4D0"
-                strokeWidth="1.2"
-              />
-            ))}
-          </svg>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="relative w-full h-56 bg-gradient-to-br from-surface-50 via-white to-silver-200/40 dark:from-dark-section dark:via-dark-card dark:to-dark-elevated flex items-center justify-center p-6 overflow-hidden">
-      <svg
-        viewBox="0 0 180 120"
-        className="w-40 h-28 transition-transform duration-500 ease-out group-hover:scale-105"
-      >
-        <rect
-          x="20"
-          y="25"
-          width="140"
-          height="70"
-          rx="35"
-          fill={isDark ? '#24384D' : '#ffffff'}
-          stroke="#B8C4D0"
-          strokeWidth="2.5"
-        />
-        {[40, 62, 84, 106, 128].map((x) => (
-          <rect
-            key={x}
-            x={x - 8}
-            y="42"
-            width="18"
-            height="36"
-            rx="6"
-            fill={isDark ? '#F2F5F8' : '#F5F7FA'}
-            stroke="#AAB7C4"
-            strokeWidth="1.5"
-          />
-        ))}
-        <circle cx="145" cy="24" r="6" fill="#B8C4D0" opacity="0.6" />
-        <circle cx="35" cy="95" r="4" fill="#52677D" opacity="0.6" />
-      </svg>
     </div>
   );
 };

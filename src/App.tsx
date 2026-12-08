@@ -30,6 +30,7 @@ import { AdminPatientsPage } from './pages/admin/AdminPatientsPage';
 import { AdminServicesPage } from './pages/admin/AdminServicesPage';
 import { AdminSchedulePage } from './pages/admin/AdminSchedulePage';
 import { AdminContentPage } from './pages/admin/AdminContentPage';
+import { AdminGalleryPage } from './pages/admin/AdminGalleryPage';
 import { AdminReportsPage } from './pages/admin/AdminReportsPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
@@ -103,6 +104,14 @@ const AnimatedRoutes: React.FC = () => {
             element={
               <PermissionGuard permission="manage_content">
                 <AdminContentPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="gallery"
+            element={
+              <PermissionGuard permission="manage_content">
+                <AdminGalleryPage />
               </PermissionGuard>
             }
           />

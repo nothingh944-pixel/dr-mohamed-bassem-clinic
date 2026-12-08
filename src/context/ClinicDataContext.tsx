@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { CLINIC_CONFIG, BilingualText } from '../config/clinic';
 import { DENTAL_SERVICES } from '../data/services';
-import { GALLERY_ITEMS } from '../data/gallery';
+import { GALLERY_ITEMS, GalleryItem } from '../data/gallery';
 import { DOCTOR_PROFILE, GENERAL_FAQS, SAMPLE_TESTIMONIALS } from '../data/homeData';
 import {
   ActivityLogEntry,
@@ -17,7 +17,7 @@ import {
 } from '../types/clinic';
 import { DEMO_STAFF_ACCOUNTS } from './AuthContext';
 
-const DATA_STORAGE_KEY = 'dr_bassem_clinic_data_v2';
+const DATA_STORAGE_KEY = 'dr_bassem_clinic_data_v3';
 
 function offsetDateISO(days: number): string {
   const d = new Date();
@@ -291,6 +291,13 @@ interface ClinicDataContextValue extends PersistedClinicState {
     updates: Partial<EditableSiteContent>,
     actor?: { name: string; role: StaffRole }
   ) => void;
+  addGalleryItem: (item: GalleryItem, actor?: { name: string; role: StaffRole }) => void;
+  updateGalleryItem: (
+    id: string,
+    updates: Partial<GalleryItem>,
+    actor?: { name: string; role: StaffRole }
+  ) => void;
+  deleteGalleryItem: (id: string, actor?: { name: string; role: StaffRole }) => void;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: (emailOrPhone: string) => void;
   toggleStaffActive: (id: string, actor?: { name: string; role: StaffRole }) => void;
@@ -533,6 +540,45 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }));
   };
 
+  const addGalleryItem: ClinicDataContextValue['addGalleryItem'] = (item, actor) => {
+    setState((prev) => ({
+      ...prev,
+      content: { ...prev.content, gallery: [item, ...prev.content.gallery] },
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: `إضافة حالة جديدة للمعرض: ${item.title.ar}`,
+        en: `Added gallery case: ${item.title.en}`,
+      }),
+    }));
+  };
+
+  const updateGalleryItem: ClinicDataContextValue['updateGalleryItem'] = (id, updates, actor) => {
+    setState((prev) => ({
+      ...prev,
+      content: {
+        ...prev.content,
+        gallery: prev.content.gallery.map((g) => (g.id === id ? { ...g, ...updates } : g)),
+      },
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: `تحديث حالة المعرض #${id}`,
+        en: `Updated gallery case #${id}`,
+      }),
+    }));
+  };
+
+  const deleteGalleryItem: ClinicDataContextValue['deleteGalleryItem'] = (id, actor) => {
+    setState((prev) => ({
+      ...prev,
+      content: {
+        ...prev.content,
+        gallery: prev.content.gallery.filter((g) => g.id !== id),
+      },
+      activityLog: appendLog(prev.activityLog, actor, {
+        ar: `حذف حالة من المعرض #${id}`,
+        en: `Deleted gallery case #${id}`,
+      }),
+    }));
+  };
+
   const markNotificationRead = (id: string) => {
     setState((prev) => ({
       ...prev,
@@ -629,6 +675,9 @@ export const ClinicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         deleteService,
         updateSchedule,
         updateContent,
+        addGalleryItem,
+        updateGalleryItem,
+        deleteGalleryItem,
         markNotificationRead,
         markAllNotificationsRead,
         toggleStaffActive,

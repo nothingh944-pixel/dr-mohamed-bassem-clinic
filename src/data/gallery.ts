@@ -1,118 +1,164 @@
 import { BilingualText } from '../config/clinic';
+import whiteningImg from '../assets/gallery/whitening.jpg';
+import orthodonticsImg from '../assets/gallery/orthodontics.jpg';
+import cosmeticImg from '../assets/gallery/cosmetic.jpg';
+import veneersImg from '../assets/gallery/veneers.jpg';
+import implantsImg from '../assets/gallery/implants.jpg';
+import restorationImg from '../assets/gallery/restoration.jpg';
 
-export type GalleryCategory = 'all' | 'cosmetic' | 'whitening' | 'before-after';
-
-export type GalleryVisualVariant =
-  | 'veneers-smile'
-  | 'whitening-bright'
-  | 'before-after-shade'
-  | 'before-after-alignment'
-  | 'composite-bonding'
-  | 'before-after-crown';
+export type GalleryCategory =
+  | 'all'
+  | 'whitening'
+  | 'orthodontics'
+  | 'cosmetic'
+  | 'veneers'
+  | 'implants'
+  | 'restoration';
 
 export interface GalleryItem {
   id: string;
   category: Exclude<GalleryCategory, 'all'>;
-  visual: GalleryVisualVariant;
   title: BilingualText;
   description: BilingualText;
+  treatmentType: BilingualText;
+  duration: BilingualText;
   badge: BilingualText;
+  imageUrl: string;
+  beforeImageUrl?: string;
   isBeforeAfter?: boolean;
+  visible: boolean;
 }
 
+export const GALLERY_IMAGE_PRESETS = [
+  { id: 'whitening', label: { ar: 'صورة تبييض الأسنان', en: 'Teeth Whitening Photo' }, url: whiteningImg },
+  { id: 'orthodontics', label: { ar: 'صورة تقويم الأسنان', en: 'Orthodontics Photo' }, url: orthodonticsImg },
+  { id: 'cosmetic', label: { ar: 'صورة تجميل الأسنان الرقمي', en: 'Digital Cosmetic Photo' }, url: cosmeticImg },
+  { id: 'veneers', label: { ar: 'صورة التركيبات والفينير', en: 'Crowns & Veneers Photo' }, url: veneersImg },
+  { id: 'implants', label: { ar: 'صورة زراعة الأسنان', en: 'Dental Implants Photo' }, url: implantsImg },
+  { id: 'restoration', label: { ar: 'صورة الترميم والحشو التجميلي', en: 'Composite Restoration Photo' }, url: restorationImg },
+];
+
 export const GALLERY_CATEGORIES: { id: GalleryCategory; label: BilingualText }[] = [
-  { id: 'all', label: { ar: 'جميع النماذج', en: 'All Samples' } },
-  { id: 'cosmetic', label: { ar: 'تجميل الأسنان', en: 'Cosmetic Dentistry' } },
+  { id: 'all', label: { ar: 'جميع الحالات', en: 'All Cases' } },
   { id: 'whitening', label: { ar: 'تبييض الأسنان', en: 'Teeth Whitening' } },
-  { id: 'before-after', label: { ar: 'قبل وبعد (توضيحي)', en: 'Before & After (Sample)' } },
+  { id: 'orthodontics', label: { ar: 'تقويم الأسنان', en: 'Orthodontics' } },
+  { id: 'cosmetic', label: { ar: 'تجميل الأسنان', en: 'Cosmetic Dentistry' } },
+  { id: 'veneers', label: { ar: 'التركيبات والفينير', en: 'Crowns & Veneers' } },
+  { id: 'implants', label: { ar: 'زراعة الأسنان', en: 'Dental Implants' } },
+  { id: 'restoration', label: { ar: 'الترميم والحشو التجميلي', en: 'Restorations & Fillings' } },
 ];
 
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
-    id: 'sample-1',
-    category: 'cosmetic',
-    visual: 'veneers-smile',
-    title: {
-      ar: 'نموذج توضيحي: تصميم ابتسامة بالعدسات الخزفية',
-      en: 'Illustrative Sample: Ceramic Veneers Smile Design',
-    },
-    description: {
-      ar: 'مثال بصري توضيحي لتناسق الأسنان الأمامية وإغلاق الفراغات البسيطة (بيانات تجريبية للعرض).',
-      en: 'Visual illustration demonstrating front tooth symmetry and minor gap closure (demo placeholder).',
-    },
-    badge: { ar: 'تجميل الأسنان • توضيحي', en: 'Cosmetic • Sample' },
-  },
-  {
-    id: 'sample-2',
+    id: 'case-whitening',
     category: 'whitening',
-    visual: 'whitening-bright',
     title: {
-      ar: 'نموذج توضيحي: تفتيح لون الأسنان بالعيادة',
-      en: 'Illustrative Sample: In-Clinic Whitening',
+      ar: 'نموذج توضيحي: جلسة تبييض الأسنان بالضوء الطبي',
+      en: 'Illustrative Case: In-Office LED Teeth Whitening',
     },
     description: {
-      ar: 'عرض توضيحي لدرجات تفتيح لون المينا وإزالة التصبغات السطحية بأمان.',
-      en: 'Illustrative visual of safe enamel brightening and surface stain removal.',
+      ar: 'نموذج توضيحي لجلسة تفتيح لون الأسنان داخل العيادة مع عزل اللثة وتطبيق الجل الطبي المهدئ (صورة تعليمية توضيحية).',
+      en: 'Illustrative sample of in-office LED tooth brightening with gingival protection and desensitizing care (demo visual only).',
     },
-    badge: { ar: 'تبييض • توضيحي', en: 'Whitening • Sample' },
-  },
-  {
-    id: 'sample-3',
-    category: 'before-after',
-    visual: 'before-after-shade',
+    treatmentType: { ar: 'تبييض الأسنان بالعيادة', en: 'In-Clinic LED Whitening' },
+    duration: { ar: '45 – 60 دقيقة', en: '45 – 60 Minutes' },
+    badge: { ar: 'تبييض الأسنان • توضيحي', en: 'Whitening • Sample' },
+    imageUrl: whiteningImg,
+    beforeImageUrl: whiteningImg,
     isBeforeAfter: true,
-    title: {
-      ar: 'مقارنة توضيحية: قبل وبعد التبييض',
-      en: 'Illustrative Comparison: Before & After Whitening',
-    },
-    description: {
-      ar: 'نموذج مقارنة توضيحي يبيّن الفرق بين درجة اللون قبل الجلسة وبعدها (لا يمثل حالة مريض فعلي).',
-      en: 'Illustrative comparison showing shade improvement (not an actual patient case).',
-    },
-    badge: { ar: 'قبل وبعد • توضيحي', en: 'Before & After • Sample' },
+    visible: true,
   },
   {
-    id: 'sample-4',
-    category: 'before-after',
-    visual: 'before-after-alignment',
+    id: 'case-orthodontics',
+    category: 'orthodontics',
+    title: {
+      ar: 'نموذج توضيحي: تقويم الأسنان وتصحيح الإطباق',
+      en: 'Illustrative Case: Orthodontic Alignment & Bite Correction',
+    },
+    description: {
+      ar: 'عرض توضيحي لمرحلة علاجية لتقويم الأسنان وتوجيه الأنياب وتحسين اصطفاف القوس السني (لا يمثل مريضًا فعليًا بالعيادة).',
+      en: 'Illustrative orthodontic case showing bracket alignment and arch leveling (not an actual clinic patient).',
+    },
+    treatmentType: { ar: 'تقويم الأسنان الثابت', en: 'Fixed Orthodontics' },
+    duration: { ar: '12 – 18 شهرًا', en: '12 – 18 Months' },
+    badge: { ar: 'تقويم الأسنان • توضيحي', en: 'Orthodontics • Sample' },
+    imageUrl: orthodonticsImg,
+    beforeImageUrl: orthodonticsImg,
     isBeforeAfter: true,
-    title: {
-      ar: 'مقارنة توضيحية: قبل وبعد تقويم وتنسيق الأسنان',
-      en: 'Illustrative Comparison: Alignment & Orthodontics',
-    },
-    description: {
-      ar: 'رسم توضيحي لمراحل اصطفاف الأسنان وتحسين توازن الإطباق (نموذج تجريبي).',
-      en: 'Illustrative visual of dental arch alignment and bite balance (demo sample).',
-    },
-    badge: { ar: 'قبل وبعد • توضيحي', en: 'Before & After • Sample' },
+    visible: true,
   },
   {
-    id: 'sample-5',
+    id: 'case-cosmetic',
     category: 'cosmetic',
-    visual: 'composite-bonding',
     title: {
-      ar: 'نموذج توضيحي: الترميم والحشو التجميلي',
-      en: 'Illustrative Sample: Aesthetic Composite Bonding',
+      ar: 'نموذج توضيحي: تصميم الابتسامة الرقمي 3D',
+      en: 'Illustrative Case: 3D Digital Smile Design',
     },
     description: {
-      ar: 'عرض توضيحي لإصلاح الكسور الطفيفة ومطابقة لون الحشوة مع السن الطبيعي.',
-      en: 'Illustrative visual of repairing minor chips with shade-matched composite.',
+      ar: 'نموذج توضيحي لفحص وتخطيط تجميل الأسنان رقميًا باستخدام الماسح الضوئي ثلاثي الأبعاد قبل بدء التنفيذ.',
+      en: 'Illustrative sample of 3D intraoral scanning and digital smile consultation prior to cosmetic treatment.',
     },
+    treatmentType: { ar: 'تصميم الابتسامة الرقمي', en: 'Digital Smile Design' },
+    duration: { ar: 'زيارتان', en: '2 Visits' },
     badge: { ar: 'تجميل الأسنان • توضيحي', en: 'Cosmetic • Sample' },
+    imageUrl: cosmeticImg,
+    isBeforeAfter: false,
+    visible: true,
   },
   {
-    id: 'sample-6',
-    category: 'before-after',
-    visual: 'before-after-crown',
-    isBeforeAfter: true,
+    id: 'case-veneers',
+    category: 'veneers',
     title: {
-      ar: 'مقارنة توضيحية: قبل وبعد التركيبات الخزفية',
-      en: 'Illustrative Comparison: Ceramic Crown Restoration',
+      ar: 'نموذج توضيحي: التركيبات الخزفية والفينير (قبل وبعد)',
+      en: 'Illustrative Case: Ceramic Crowns & Veneers (Before & After)',
     },
     description: {
-      ar: 'نموذج توضيحي لاستعادة شكل ووظيفة السن باستخدام تاج زيركون/إيماكس (بيانات عرض فقط).',
-      en: 'Illustrative model of restoring tooth form and function with ceramic crowns (demo only).',
+      ar: 'نموذج سريري توضيحي لتحضير الأسنان وتركيب جسر زيركون/خزف متناسق اللون مع اللثة (صورة مرجعية تعليمية).',
+      en: 'Illustrative clinical reference showing ceramic bridge preparation and final natural restoration (educational sample).',
     },
-    badge: { ar: 'قبل وبعد • توضيحي', en: 'Before & After • Sample' },
+    treatmentType: { ar: 'تركيبات زيركون / فينير', en: 'Zirconia & Ceramic Veneers' },
+    duration: { ar: '2 – 3 زيارات', en: '2 – 3 Visits' },
+    badge: { ar: 'التركيبات والفينير • توضيحي', en: 'Veneers • Sample' },
+    imageUrl: veneersImg,
+    beforeImageUrl: veneersImg,
+    isBeforeAfter: true,
+    visible: true,
+  },
+  {
+    id: 'case-implants',
+    category: 'implants',
+    title: {
+      ar: 'نموذج توضيحي: زراعة الأسنان وتعويض الأضراس',
+      en: 'Illustrative Case: Dental Implant & Crown Restoration',
+    },
+    description: {
+      ar: 'نموذج تعليمي توضيحي لتعويض الأضراس المفقودة عبر غرسات التيتانيوم والتيجان الخزفية الدقيقة.',
+      en: 'Illustrative prosthetic model demonstrating posterior implant crowns restoring natural chewing function.',
+    },
+    treatmentType: { ar: 'زراعة الأسنان والتاج الخزفي', en: 'Dental Implant & Crown' },
+    duration: { ar: 'خطة مرحلية', en: 'Staged Plan' },
+    badge: { ar: 'زراعة الأسنان • توضيحي', en: 'Implants • Sample' },
+    imageUrl: implantsImg,
+    isBeforeAfter: false,
+    visible: true,
+  },
+  {
+    id: 'case-restoration',
+    category: 'restoration',
+    title: {
+      ar: 'نموذج توضيحي: الترميم والحشو التجميلي بلون السن',
+      en: 'Illustrative Case: Tooth-Colored Composite Restoration',
+    },
+    description: {
+      ar: 'عرض توضيحي لترميم الضرس بحشوة تجميلية ضوئية تحت العازل المطاطي لمحاكاة التضاريس الطبيعية للسن.',
+      en: 'Illustrative sample of composite resin restoration under rubber dam isolation matching natural anatomy.',
+    },
+    treatmentType: { ar: 'حشو تجميلي ضوئي', en: 'Aesthetic Composite Filling' },
+    duration: { ar: '30 – 45 دقيقة', en: '30 – 45 Minutes' },
+    badge: { ar: 'الترميم والحشو • توضيحي', en: 'Restoration • Sample' },
+    imageUrl: restorationImg,
+    beforeImageUrl: restorationImg,
+    isBeforeAfter: true,
+    visible: true,
   },
 ];
