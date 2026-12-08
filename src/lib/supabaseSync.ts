@@ -349,6 +349,17 @@ export async function sendAutomatedWhatsAppConfirmation(payload: {
       body: payload,
     });
     if (error) {
+      try {
+        const ctx = (error as { context?: Response }).context;
+        if (ctx && typeof ctx.json === 'function') {
+          const errBody = (await ctx.json()) as { error?: string };
+          if (errBody?.error) {
+            return { ok: false, error: errBody.error };
+          }
+        }
+      } catch {
+        // ignore parse error
+      }
       return { ok: false, error: error.message || 'EDGE_FUNCTION_UNAVAILABLE' };
     }
     const parsed = data as { ok?: boolean; error?: string } | null;

@@ -211,9 +211,13 @@ export const AdminBookingsPage: React.FC = () => {
                         ? lang === 'ar'
                           ? `تم تأكيد الحجز وإرسال رسالة واتساب تلقائيًا إلى ${whatsappConfirmApt.patientName}`
                           : `Confirmed & WhatsApp sent automatically to ${whatsappConfirmApt.patientName}`
-                        : lang === 'ar'
-                          ? `تم تأكيد حجز ${whatsappConfirmApt.patientName} — تعذر الإرسال التلقائي (${waAutoError ?? 'غير مربوط'})`
-                          : `Confirmed ${whatsappConfirmApt.patientName} — auto-send unavailable (${waAutoError ?? 'Not configured'})`}
+                        : waAutoError === 'WHATSAPP_API_NOT_CONFIGURED'
+                          ? lang === 'ar'
+                            ? `تم تأكيد حجز ${whatsappConfirmApt.patientName} — دالة السيرفر جاهزة وبانتظار مفاتيح WhatsApp Business API للإرسال التلقائي`
+                            : `Confirmed ${whatsappConfirmApt.patientName} — Server function active; awaiting WhatsApp Business API keys`
+                          : lang === 'ar'
+                            ? `تم تأكيد حجز ${whatsappConfirmApt.patientName} — تعذر الإرسال التلقائي (${waAutoError ?? 'غير مربوط'})`
+                            : `Confirmed ${whatsappConfirmApt.patientName} — auto-send unavailable (${waAutoError ?? 'Not configured'})`}
                   </h2>
                   <p className="text-xs text-emerald-800 dark:text-emerald-200 mt-1 whitespace-pre-line">
                     {wa.msg}
